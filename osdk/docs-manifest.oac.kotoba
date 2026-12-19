@@ -6,184 +6,160 @@
   (:schema-version "kotoba/oac/v1")
   (:authority "network-awai/app-hozon")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
-  (:md-count 30)
+  (:md-count 26)
   (:full-text-held false)
 
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "AGENTS.md")
     (:md/role :doc)
-    (:md/bytes 3801)
-    (:md/sha256 "8063c0414158526480b0e784104b227e6b0a2666c1e86cdc96d52d6abe526dd4"))
+    (:md/bytes 1391)
+    (:md/sha256 "958d3e41687e999c4ee4c875f23f63a46bb78dd007f0ee1aec25751566470b14"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
     (:md/path "README.md")
     (:md/role :readme)
-    (:md/bytes 632)
-    (:md/sha256 "7b8d3525ca1d79189529d35c51ff60cf05461fec2a8002ab2f81a2f5722e2337"))
+    (:md/bytes 1002)
+    (:md/sha256 "aa4a90880c4074f566a8a9bf696b31d3c1d81e646edd8d2ece37eafb65512089"))
 
   (instance :gov/DocumentationArtifact :md/doc-3
-    (:md/path "appview/README.md")
-    (:md/role :readme)
-    (:md/bytes 717)
-    (:md/sha256 "89acac30b9e8c2d1ae40f64a4c3d385699c6b6e576727ef7688c7a5a40437480"))
-
-  (instance :gov/DocumentationArtifact :md/doc-4
-    (:md/path "appview/drive-app-component/README.md")
-    (:md/role :readme)
-    (:md/bytes 387)
-    (:md/sha256 "91fe152537e5ed00bde0484f8825fd6f3d3b688f8ea2f66189c74f44d9ffff16"))
-
-  (instance :gov/DocumentationArtifact :md/doc-5
-    (:md/path "docs/drive-trash-aiueos-dapp.md")
-    (:md/role :doc)
-    (:md/bytes 2585)
-    (:md/sha256 "5339285005cb39c9e63ac78fdd72a87824461c0b1f0e97ba58800f9b84507072"))
-
-  (instance :gov/DocumentationArtifact :md/doc-6
-    (:md/path "lg/clj/README.md")
-    (:md/role :readme)
-    (:md/bytes 4180)
-    (:md/sha256 "5b939da9246bcf197061a0c3415c8329e6460d30d9b8fecfa5cff0f3685fc2ba"))
-
-  (instance :gov/DocumentationArtifact :md/doc-7
     (:md/path "tauri/AGENTS.md")
     (:md/role :doc)
     (:md/bytes 1155)
     (:md/sha256 "ee7ddc935c341d846d37b28ff3a5da3dc42f63daaba3d91a606c92480c5f99a9"))
 
-  (instance :gov/DocumentationArtifact :md/doc-8
+  (instance :gov/DocumentationArtifact :md/doc-4
     (:md/path "tauri/README.md")
     (:md/role :readme)
-    (:md/bytes 8861)
-    (:md/sha256 "213f5418fb0312a04e3cfe4ea9735b34e6c31df9359accfb11936646ed7e1a83"))
+    (:md/bytes 10594)
+    (:md/sha256 "85e3da988a2e09f546687098c71b84be6ed1f9f2fabdea8d7e2afeae3f140340"))
 
-  (instance :gov/DocumentationArtifact :md/doc-9
+  (instance :gov/DocumentationArtifact :md/doc-5
     (:md/path "tauri/bot/README.md")
     (:md/role :readme)
     (:md/bytes 2829)
     (:md/sha256 "d4fde6ef904b19a6d9e5fc2bb8f9526fd01bada13c22339273a6e6d09c2d4205"))
 
-  (instance :gov/DocumentationArtifact :md/doc-10
+  (instance :gov/DocumentationArtifact :md/doc-6
     (:md/path "tauri/bot/awai-drive/SOUL.md")
     (:md/role :doc)
     (:md/bytes 828)
     (:md/sha256 "feddd45443c921e9a7568621cbcd68beb975607c6cab1deb1b07fadf9a83b33a"))
 
-  (instance :gov/DocumentationArtifact :md/doc-11
+  (instance :gov/DocumentationArtifact :md/doc-7
     (:md/path "tauri/docs/account-link.md")
     (:md/role :doc)
     (:md/bytes 4046)
     (:md/sha256 "6b52f6b7d7414be28a40104acdd5b137f3d89eb0cdc14d153988b772eef54ec5"))
 
-  (instance :gov/DocumentationArtifact :md/doc-12
+  (instance :gov/DocumentationArtifact :md/doc-8
     (:md/path "tauri/docs/android-16kb-bars-20261118.md")
     (:md/role :doc)
     (:md/bytes 2000)
     (:md/sha256 "e98feca7335e54c452a08ca833270f4301e51835b552f6ee00c9ba767b6b003e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-13
+  (instance :gov/DocumentationArtifact :md/doc-9
     (:md/path "tauri/docs/android-qualification-20261117.md")
     (:md/role :doc)
     (:md/bytes 4517)
     (:md/sha256 "64590bd23a65af36e2bbc841540a94c12adf2a0bcfcc915e20f80a98ef5ff7c8"))
 
-  (instance :gov/DocumentationArtifact :md/doc-14
+  (instance :gov/DocumentationArtifact :md/doc-10
     (:md/path "tauri/docs/android-saf-cache-qualification-20261127.md")
     (:md/role :doc)
     (:md/bytes 30988)
     (:md/sha256 "ab1bcc9751fdff9959c70de2bfe5ba752e842da15f2268f7e1a66d8cc1419c6b"))
 
-  (instance :gov/DocumentationArtifact :md/doc-15
+  (instance :gov/DocumentationArtifact :md/doc-11
     (:md/path "tauri/docs/awai-4118-child-issues.md")
     (:md/role :doc)
     (:md/bytes 28663)
-    (:md/sha256 "b056d950e71f551ac443e57efb62541242f4c7073abe224bdce7b8786161eb34"))
+    (:md/sha256 "2cb933fa3123845e6b2c42f4969983fa3d1a2ae5213e410d78f92f3750b199c1"))
 
-  (instance :gov/DocumentationArtifact :md/doc-16
+  (instance :gov/DocumentationArtifact :md/doc-12
     (:md/path "tauri/docs/bot-profile-readback-20261118.md")
     (:md/role :doc)
     (:md/bytes 3995)
     (:md/sha256 "61d0f90e8f498f548eb5c8640f87928f33b761d1f2416d690adb5970f5caa746"))
 
-  (instance :gov/DocumentationArtifact :md/doc-17
+  (instance :gov/DocumentationArtifact :md/doc-13
     (:md/path "tauri/docs/bounded-batch-consent-proposal.md")
     (:md/role :doc)
     (:md/bytes 3659)
     (:md/sha256 "472633976efc15fdbf55485133fdb67811ae1789747d9792b65fed9288ff8006"))
 
-  (instance :gov/DocumentationArtifact :md/doc-18
+  (instance :gov/DocumentationArtifact :md/doc-14
     (:md/path "tauri/docs/cross-device-search.md")
     (:md/role :doc)
     (:md/bytes 5236)
     (:md/sha256 "9b8fba76fb54a7e11328c9cb40d89c8527843faa65488fc956b91baa85fdc274"))
 
-  (instance :gov/DocumentationArtifact :md/doc-19
+  (instance :gov/DocumentationArtifact :md/doc-15
     (:md/path "tauri/docs/drive-host-ipc.md")
     (:md/role :doc)
     (:md/bytes 58905)
     (:md/sha256 "6e8010bd8fa62b4035aee90b8efb38cdd0b0b0695fcdeb56b54c1e74809bb095"))
 
-  (instance :gov/DocumentationArtifact :md/doc-20
+  (instance :gov/DocumentationArtifact :md/doc-16
     (:md/path "tauri/docs/encrypted-sync-qualification-20261117.md")
     (:md/role :doc)
     (:md/bytes 8055)
     (:md/sha256 "3b37079ac3208debcb30e26ff11ca378e1af18ab6585a53e62a5a869ae168bd0"))
 
-  (instance :gov/DocumentationArtifact :md/doc-21
+  (instance :gov/DocumentationArtifact :md/doc-17
     (:md/path "tauri/docs/encrypted-sync-receipt-qualification-20261118.md")
     (:md/role :doc)
     (:md/bytes 3135)
     (:md/sha256 "fc07a8c21dc201950a1f1646007dc5660e9c8b52cae3094a3ffda1da9c6efca5"))
 
-  (instance :gov/DocumentationArtifact :md/doc-22
+  (instance :gov/DocumentationArtifact :md/doc-18
     (:md/path "tauri/docs/encrypted-sync-yataverse-qualification-20261118.md")
     (:md/role :doc)
     (:md/bytes 3766)
     (:md/sha256 "c2b8b97bc2dfc66d90c5b45bb17a338e70cc913731c518b302be30b778f18b75"))
 
-  (instance :gov/DocumentationArtifact :md/doc-23
+  (instance :gov/DocumentationArtifact :md/doc-19
     (:md/path "tauri/docs/encrypted-sync.md")
     (:md/role :doc)
     (:md/bytes 8175)
     (:md/sha256 "b207241549fc792915fcc61e54c51953c38fadc71be2a0371876f38741038250"))
 
-  (instance :gov/DocumentationArtifact :md/doc-24
+  (instance :gov/DocumentationArtifact :md/doc-20
     (:md/path "tauri/docs/macos-signing.md")
     (:md/role :doc)
     (:md/bytes 3759)
     (:md/sha256 "cbc3044a08211dc5ceac82e34a3ce9d2023f3c3e3d2591be1fa65972540d21a2"))
 
-  (instance :gov/DocumentationArtifact :md/doc-25
+  (instance :gov/DocumentationArtifact :md/doc-21
     (:md/path "tauri/docs/p0-measurement-plan.md")
     (:md/role :doc)
     (:md/bytes 16976)
     (:md/sha256 "5d4e799c27c6a26b381a8c076881eaceb3c0bc107d364e38681a04d0369c6b91"))
 
-  (instance :gov/DocumentationArtifact :md/doc-26
+  (instance :gov/DocumentationArtifact :md/doc-22
     (:md/path "tauri/docs/portable-usb-custody.md")
     (:md/role :doc)
     (:md/bytes 34066)
     (:md/sha256 "2ebf4d5ed5f196074ea2d731cd5eb42f486c12881b32f9a48953bd2c86f0093e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-27
+  (instance :gov/DocumentationArtifact :md/doc-23
     (:md/path "tauri/docs/restart-readback-host-fixture-20261201.md")
     (:md/role :doc)
     (:md/bytes 11206)
     (:md/sha256 "b10d8bd7c97b4678bdf5360f480ff2d1adfc919682ad9c35fd078206f375533e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-28
+  (instance :gov/DocumentationArtifact :md/doc-24
     (:md/path "tauri/docs/scalable-sync-design.md")
     (:md/role :doc)
     (:md/bytes 33957)
-    (:md/sha256 "7ddf217bc97bfd5364d77f9aef178507be59579c6bb86a879c0ebebcb649a0fd"))
+    (:md/sha256 "2e7ca0c951ea3704b6e07e49e6136ac21f645d97a30b4dda13d705fbfb99445f"))
 
-  (instance :gov/DocumentationArtifact :md/doc-29
+  (instance :gov/DocumentationArtifact :md/doc-25
     (:md/path "tauri/docs/wnfs-sha256-sync.md")
     (:md/role :doc)
     (:md/bytes 2955)
     (:md/sha256 "4c0a469edbaa1472204db2b033755ec57c28d7a8b7c8ed17c83069015ea6dd80"))
 
-  (instance :gov/DocumentationArtifact :md/doc-30
+  (instance :gov/DocumentationArtifact :md/doc-26
     (:md/path "tauri/vendor/platform/awai-ui/README.md")
     (:md/role :readme)
     (:md/bytes 6189)

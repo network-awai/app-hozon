@@ -1,31 +1,31 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "@id": "https://drive.etzhayyim.com",
-  "name": "etzhayyim-project-drive",
-  "description": "Google Drive v3 + Microsoft Graph (OneDrive) compatible drive API over kotoba datomic (graph drive-v1). Second vertical of the workspace-compat program (ADR-2606010500).",
-  "url": "https://drive.etzhayyim.com",
+  "@id": "https://github.com/network-awai/app-hozon",
+  "name": "Awai Drive (Hozon)",
+  "description": "React and Palantir OSDK Drive client for Android and macOS, with the Tauri runtime and Kotoba OaC contract in this repository.",
+  "url": "https://github.com/network-awai/app-hozon",
   "applicationCategory": "Productivity",
-  "operatingSystem": "Kubernetes",
-  "author": { "@type": "Organization", "name": "etzhayyim", "url": "https://etzhayyim.com" },
+  "operatingSystem": "Android, macOS",
+  "author": { "@type": "Organization", "name": "Awai Network", "url": "https://awai.network" },
   "softwareVersion": "0.1.0",
   "component": [
     {
       "@type": "SoftwareApplication",
-      "name": "lg-drive",
-      "description": "LangGraph + FastAPI XRPC server exposing ai.etzhayyim.apps.drive.* over kotoba datomic.",
-      "applicationCategory": "Backend",
-      "programmingLanguage": "Python",
-      "runtimePlatform": "Vultr k8s LangServer pod (mitama-udf/lg-drive:8000)"
+      "name": "Hozon React and OSDK screens",
+      "description": "Current Drive UI in src/ over the generated Palantir OSDK and the in-process ontology runtime.",
+      "applicationCategory": "User Interface",
+      "programmingLanguage": "TypeScript",
+      "runtimePlatform": "Tauri v3 WebView"
     },
     {
       "@type": "SoftwareApplication",
-      "name": "drive-compat",
-      "description": "Cloudflare Worker edge serving Google Drive v3 (/drive/v3) and Microsoft Graph OneDrive (/v1.0/me/drive) REST skins, translating to canonical XRPC.",
-      "applicationCategory": "Edge",
-      "programmingLanguage": "TypeScript",
-      "runtimePlatform": "Cloudflare Worker (drive.etzhayyim.com)"
+      "name": "Hozon Tauri runtime",
+      "description": "Android and macOS client runtime with local encrypted storage, owner-store migration, and explicit consent-gated sync.",
+      "applicationCategory": "Client Runtime",
+      "programmingLanguage": "JavaScript, Rust, Kotlin, Java",
+      "runtimePlatform": "Android, macOS"
     }
   ],
-  "isBasedOn": "90-docs/adr/2606010500-workspace-compat-datomic-schema.md"
+  "isBasedOn": "osdk/README.md"
 }
