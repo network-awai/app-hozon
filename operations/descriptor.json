@@ -1,0 +1,2961 @@
+{
+  "schema": "awai.app.operations.v1",
+  "appId": "network.awai.drive",
+  "packageId": "network.awai.drive",
+  "androidAppId": "network.awai.hozon",
+  "app": {
+    "appId": "network.awai.drive",
+    "title": "Awai Drive",
+    "version": "0.2.0",
+    "description": "Awai Drive keeps files, folders, permissions, revisions, comments, devices, and sync records on this device. Writes require operation-specific consent."
+  },
+  "screen": {
+    "id": "app",
+    "title": "Awai Drive",
+    "resourceUri": "ui://network.awai.drive/app",
+    "source": "src/DriveScreen.tsx",
+    "screenSource": "operations/screen.mts",
+    "sameAsAppBody": true,
+    "displayModes": [
+      "inline",
+      "fullscreen"
+    ],
+    "connectDomains": []
+  },
+  "operationsModule": "operations/hozon.mts",
+  "bridgeRegistration": {
+    "registry": "packages/itonami-mcp-app/apps.json",
+    "appId": "network.awai.drive",
+    "prefix": "hozon",
+    "operations": "../../apps/hozon/operations/hozon.mts"
+  },
+  "operations": [
+    {
+      "name": "file_read",
+      "title": "File を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "File",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "folder_read",
+      "title": "Folder を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "Folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shared_space_read",
+      "title": "SharedSpace を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "SharedSpace",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "permission_read",
+      "title": "Permission を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "Permission",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "revision_read",
+      "title": "Revision を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "Revision",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "comment_read",
+      "title": "Comment を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "Comment",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "encrypted_file_record_read",
+      "title": "EncryptedFileRecord を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "EncryptedFileRecord",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "device_host_read",
+      "title": "DeviceHost を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "DeviceHost",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sync_snapshot_read",
+      "title": "SyncSnapshot を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "object",
+      "sourceApiName": "SyncSnapshot",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "file_revisions",
+      "title": "Version History を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "fileRevisions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "files_in_folder",
+      "title": "Files in Folder を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "filesInFolder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "open_comments",
+      "title": "Open Comments を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "openComments",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recent_files",
+      "title": "Recent を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "recentFiles",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "search_files",
+      "title": "Search を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "searchFiles",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mimeTypePrefix": {
+            "type": "string"
+          },
+          "nameContains": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shared_with_me",
+      "title": "Shared with Me を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "sharedWithMe",
+      "input": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "starred_files",
+      "title": "Starred を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "starredFiles",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subfolders",
+      "title": "Subfolders を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "subfolders",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "trashed_files",
+      "title": "Trash を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "function",
+      "sourceApiName": "trashedFiles",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "upload_file",
+      "title": "Upload File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "upload-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contentSha256": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ownerPersonId": {
+            "type": "string"
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contentSha256",
+          "encryptedRecordId",
+          "fileId",
+          "fileName",
+          "folderId",
+          "mimeType",
+          "modifiedAt",
+          "ownerPersonId",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rename_file",
+      "title": "Rename File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "rename-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fileName",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "move_file",
+      "title": "Move File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "move-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "folderId",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "star_file",
+      "title": "Star or Unstar File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "star-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "isStarred": {
+            "type": "boolean"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "isStarred",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "view_file",
+      "title": "Open File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "view-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lastViewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lastViewedAt",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "trash_file",
+      "title": "Move File to Trash",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "trash-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "trashed"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "trashedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "restore_file",
+      "title": "Restore File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "restore-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_file",
+      "title": "Delete File Forever",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "delete-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToDeleteParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "objectToDeleteParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_folder",
+      "title": "Create Folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "create-folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "folderName": {
+            "type": "string"
+          },
+          "ownerPersonId": {
+            "type": "string"
+          },
+          "parentFolderId": {
+            "type": "string"
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "folderName",
+          "ownerPersonId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rename_folder",
+      "title": "Rename Folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "rename-folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderName": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "folderName",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "trash_folder",
+      "title": "Move Folder to Trash",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "trash-folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "trashed"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "trashedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "restore_folder",
+      "title": "Restore Folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "restore-folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_shared_space",
+      "title": "Create Shared Space",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "create-shared-space",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sharedSpaceId": {
+            "type": "string"
+          },
+          "spaceName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sharedSpaceId",
+          "spaceName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "share_file",
+      "title": "Share File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "share-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "link"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer"
+            ]
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "fileId",
+          "grantedAt",
+          "granteeKind",
+          "permissionId",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "share_folder",
+      "title": "Share Folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "share-folder",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "link"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer"
+            ]
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "folderId",
+          "grantedAt",
+          "granteeKind",
+          "permissionId",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_shared_space_member",
+      "title": "Add Shared Space Member",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "add-shared-space-member",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer",
+              "manager"
+            ]
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "grantedAt",
+          "granteeKind",
+          "granteePersonId",
+          "permissionId",
+          "role",
+          "sharedSpaceId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "change_permission_role",
+      "title": "Change Access",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "change-permission-role",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer",
+              "manager"
+            ]
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unshare",
+      "title": "Remove Access",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "unshare",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "permissionState": {
+            "type": "string",
+            "enum": [
+              "revoked"
+            ]
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "permissionState"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "upload_revision",
+      "title": "Upload New Version",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "upload-revision",
+      "input": {
+        "type": "object",
+        "properties": {
+          "authorPersonId": {
+            "type": "string"
+          },
+          "contentSha256": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "keepForever": {
+            "type": "boolean"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "revisionNumber": {
+            "type": "integer"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "authorPersonId",
+          "contentSha256",
+          "encryptedRecordId",
+          "fileId",
+          "keepForever",
+          "revisionId",
+          "revisionNumber",
+          "savedAt",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "restore_revision",
+      "title": "Restore Version",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "restore-revision",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currentRevisionId": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "currentRevisionId",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_comment",
+      "title": "Add Comment",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "add-comment",
+      "input": {
+        "type": "object",
+        "properties": {
+          "anchorRevisionId": {
+            "type": "string"
+          },
+          "authorPersonId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "authorPersonId",
+          "body",
+          "commentId",
+          "fileId",
+          "postedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resolve_comment",
+      "title": "Resolve Comment",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "resolve-comment",
+      "input": {
+        "type": "object",
+        "properties": {
+          "commentState": {
+            "type": "string",
+            "enum": [
+              "resolved"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "commentState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_comment",
+      "title": "Delete Comment",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "delete-comment",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToDeleteParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "objectToDeleteParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "seal_encrypted_file",
+      "title": "Seal Encrypted File",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "seal-encrypted-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ciphertextSha256": {
+            "type": "string"
+          },
+          "ciphertextSizeBytes": {
+            "type": "integer"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "sealedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ciphertextSha256",
+          "ciphertextSizeBytes",
+          "deviceHostId",
+          "encryptedRecordId",
+          "sealedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "revoke_encrypted_file",
+      "title": "Revoke Encrypted File",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "revoke-encrypted-file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sealState": {
+            "type": "string",
+            "enum": [
+              "revoked"
+            ]
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "sealState"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "register_device_host",
+      "title": "Register Device",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "register-device-host",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attestationScore": {
+            "type": "number"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "platformType": {
+            "type": "string",
+            "enum": [
+              "android",
+              "macos",
+              "ios",
+              "web"
+            ]
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attestationScore",
+          "deviceHostId",
+          "deviceName",
+          "platformType",
+          "registeredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_device_online",
+      "title": "Set Device Online State",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "set-device-online",
+      "input": {
+        "type": "object",
+        "properties": {
+          "isOnline": {
+            "type": "boolean"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "isOnline",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "capture_sync_snapshot",
+      "title": "Capture Sync Snapshot",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "screen": "app",
+      "sourceKind": "action",
+      "sourceApiName": "capture-sync-snapshot",
+      "input": {
+        "type": "object",
+        "properties": {
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "fileCount": {
+            "type": "integer"
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "snapshotDigest": {
+            "type": "string"
+          },
+          "snapshotId": {
+            "type": "string"
+          },
+          "totalSizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capturedAt",
+          "deviceHostId",
+          "fileCount",
+          "isComplete",
+          "snapshotDigest",
+          "snapshotId",
+          "totalSizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "screenTools": [
+    {
+      "name": "get_state",
+      "title": "Awai Drive の画面が状態を読む",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "visibility": [
+        "app"
+      ],
+      "screen": "app"
+    },
+    {
+      "name": "put_state",
+      "title": "Awai Drive の画面が状態を保存する",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "visibility": [
+        "app"
+      ],
+      "screen": "app"
+    }
+  ],
+  "mcpTools": [
+    {
+      "toolName": "hozon_file_read",
+      "operationId": "file_read",
+      "sourceKind": "object",
+      "sourceApiName": "File",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_folder_read",
+      "operationId": "folder_read",
+      "sourceKind": "object",
+      "sourceApiName": "Folder",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_shared_space_read",
+      "operationId": "shared_space_read",
+      "sourceKind": "object",
+      "sourceApiName": "SharedSpace",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_permission_read",
+      "operationId": "permission_read",
+      "sourceKind": "object",
+      "sourceApiName": "Permission",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_revision_read",
+      "operationId": "revision_read",
+      "sourceKind": "object",
+      "sourceApiName": "Revision",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_comment_read",
+      "operationId": "comment_read",
+      "sourceKind": "object",
+      "sourceApiName": "Comment",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_encrypted_file_record_read",
+      "operationId": "encrypted_file_record_read",
+      "sourceKind": "object",
+      "sourceApiName": "EncryptedFileRecord",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_device_host_read",
+      "operationId": "device_host_read",
+      "sourceKind": "object",
+      "sourceApiName": "DeviceHost",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_sync_snapshot_read",
+      "operationId": "sync_snapshot_read",
+      "sourceKind": "object",
+      "sourceApiName": "SyncSnapshot",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_file_revisions",
+      "operationId": "file_revisions",
+      "sourceKind": "function",
+      "sourceApiName": "fileRevisions",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_files_in_folder",
+      "operationId": "files_in_folder",
+      "sourceKind": "function",
+      "sourceApiName": "filesInFolder",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_open_comments",
+      "operationId": "open_comments",
+      "sourceKind": "function",
+      "sourceApiName": "openComments",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_recent_files",
+      "operationId": "recent_files",
+      "sourceKind": "function",
+      "sourceApiName": "recentFiles",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_search_files",
+      "operationId": "search_files",
+      "sourceKind": "function",
+      "sourceApiName": "searchFiles",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_shared_with_me",
+      "operationId": "shared_with_me",
+      "sourceKind": "function",
+      "sourceApiName": "sharedWithMe",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_starred_files",
+      "operationId": "starred_files",
+      "sourceKind": "function",
+      "sourceApiName": "starredFiles",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_subfolders",
+      "operationId": "subfolders",
+      "sourceKind": "function",
+      "sourceApiName": "subfolders",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_trashed_files",
+      "operationId": "trashed_files",
+      "sourceKind": "function",
+      "sourceApiName": "trashedFiles",
+      "readOnly": true,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": false,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_upload_file",
+      "operationId": "upload_file",
+      "sourceKind": "action",
+      "sourceApiName": "upload-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_rename_file",
+      "operationId": "rename_file",
+      "sourceKind": "action",
+      "sourceApiName": "rename-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_move_file",
+      "operationId": "move_file",
+      "sourceKind": "action",
+      "sourceApiName": "move-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_star_file",
+      "operationId": "star_file",
+      "sourceKind": "action",
+      "sourceApiName": "star-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_view_file",
+      "operationId": "view_file",
+      "sourceKind": "action",
+      "sourceApiName": "view-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_trash_file",
+      "operationId": "trash_file",
+      "sourceKind": "action",
+      "sourceApiName": "trash-file",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_restore_file",
+      "operationId": "restore_file",
+      "sourceKind": "action",
+      "sourceApiName": "restore-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_delete_file",
+      "operationId": "delete_file",
+      "sourceKind": "action",
+      "sourceApiName": "delete-file",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_create_folder",
+      "operationId": "create_folder",
+      "sourceKind": "action",
+      "sourceApiName": "create-folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_rename_folder",
+      "operationId": "rename_folder",
+      "sourceKind": "action",
+      "sourceApiName": "rename-folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_trash_folder",
+      "operationId": "trash_folder",
+      "sourceKind": "action",
+      "sourceApiName": "trash-folder",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_restore_folder",
+      "operationId": "restore_folder",
+      "sourceKind": "action",
+      "sourceApiName": "restore-folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_create_shared_space",
+      "operationId": "create_shared_space",
+      "sourceKind": "action",
+      "sourceApiName": "create-shared-space",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_share_file",
+      "operationId": "share_file",
+      "sourceKind": "action",
+      "sourceApiName": "share-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_share_folder",
+      "operationId": "share_folder",
+      "sourceKind": "action",
+      "sourceApiName": "share-folder",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_add_shared_space_member",
+      "operationId": "add_shared_space_member",
+      "sourceKind": "action",
+      "sourceApiName": "add-shared-space-member",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": true,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_change_permission_role",
+      "operationId": "change_permission_role",
+      "sourceKind": "action",
+      "sourceApiName": "change-permission-role",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_unshare",
+      "operationId": "unshare",
+      "sourceKind": "action",
+      "sourceApiName": "unshare",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_upload_revision",
+      "operationId": "upload_revision",
+      "sourceKind": "action",
+      "sourceApiName": "upload-revision",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_restore_revision",
+      "operationId": "restore_revision",
+      "sourceKind": "action",
+      "sourceApiName": "restore-revision",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_add_comment",
+      "operationId": "add_comment",
+      "sourceKind": "action",
+      "sourceApiName": "add-comment",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_resolve_comment",
+      "operationId": "resolve_comment",
+      "sourceKind": "action",
+      "sourceApiName": "resolve-comment",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_delete_comment",
+      "operationId": "delete_comment",
+      "sourceKind": "action",
+      "sourceApiName": "delete-comment",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_seal_encrypted_file",
+      "operationId": "seal_encrypted_file",
+      "sourceKind": "action",
+      "sourceApiName": "seal-encrypted-file",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_revoke_encrypted_file",
+      "operationId": "revoke_encrypted_file",
+      "sourceKind": "action",
+      "sourceApiName": "revoke-encrypted-file",
+      "readOnly": false,
+      "destructive": true,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_register_device_host",
+      "operationId": "register_device_host",
+      "sourceKind": "action",
+      "sourceApiName": "register-device-host",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_set_device_online",
+      "operationId": "set_device_online",
+      "sourceKind": "action",
+      "sourceApiName": "set-device-online",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    },
+    {
+      "toolName": "hozon_capture_sync_snapshot",
+      "operationId": "capture_sync_snapshot",
+      "sourceKind": "action",
+      "sourceApiName": "capture-sync-snapshot",
+      "readOnly": false,
+      "destructive": false,
+      "openWorld": false,
+      "consentRequired": true,
+      "resourceUri": "ui://network.awai.drive/app"
+    }
+  ],
+  "agUiMappings": [
+    {
+      "operationId": "file_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "File",
+      "sourceKind": "object",
+      "sourceApiName": "File",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "folder_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "Folder",
+      "sourceKind": "object",
+      "sourceApiName": "Folder",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "shared_space_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "SharedSpace",
+      "sourceKind": "object",
+      "sourceApiName": "SharedSpace",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "permission_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "Permission",
+      "sourceKind": "object",
+      "sourceApiName": "Permission",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "revision_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "Revision",
+      "sourceKind": "object",
+      "sourceApiName": "Revision",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "comment_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "Comment",
+      "sourceKind": "object",
+      "sourceApiName": "Comment",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "encrypted_file_record_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "EncryptedFileRecord",
+      "sourceKind": "object",
+      "sourceApiName": "EncryptedFileRecord",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "device_host_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "DeviceHost",
+      "sourceKind": "object",
+      "sourceApiName": "DeviceHost",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "sync_snapshot_read",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "SyncSnapshot",
+      "sourceKind": "object",
+      "sourceApiName": "SyncSnapshot",
+      "direction": "state",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "file_revisions",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "fileRevisions",
+      "sourceKind": "function",
+      "sourceApiName": "fileRevisions",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "files_in_folder",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "filesInFolder",
+      "sourceKind": "function",
+      "sourceApiName": "filesInFolder",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "open_comments",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "openComments",
+      "sourceKind": "function",
+      "sourceApiName": "openComments",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "recent_files",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "recentFiles",
+      "sourceKind": "function",
+      "sourceApiName": "recentFiles",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "search_files",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "searchFiles",
+      "sourceKind": "function",
+      "sourceApiName": "searchFiles",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "shared_with_me",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "sharedWithMe",
+      "sourceKind": "function",
+      "sourceApiName": "sharedWithMe",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "starred_files",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "starredFiles",
+      "sourceKind": "function",
+      "sourceApiName": "starredFiles",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "subfolders",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "subfolders",
+      "sourceKind": "function",
+      "sourceApiName": "subfolders",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trashed_files",
+      "eventName": "STATE_SNAPSHOT",
+      "stateField": "trashedFiles",
+      "sourceKind": "function",
+      "sourceApiName": "trashedFiles",
+      "direction": "output",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "upload_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "upload-file",
+      "sourceKind": "action",
+      "sourceApiName": "upload-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "rename_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "rename-file",
+      "sourceKind": "action",
+      "sourceApiName": "rename-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "move_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "move-file",
+      "sourceKind": "action",
+      "sourceApiName": "move-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "star_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "star-file",
+      "sourceKind": "action",
+      "sourceApiName": "star-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "view_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "view-file",
+      "sourceKind": "action",
+      "sourceApiName": "view-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trash_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "trash-file",
+      "sourceKind": "action",
+      "sourceApiName": "trash-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "restore-file",
+      "sourceKind": "action",
+      "sourceApiName": "restore-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "delete_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "delete-file",
+      "sourceKind": "action",
+      "sourceApiName": "delete-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "create_folder",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "create-folder",
+      "sourceKind": "action",
+      "sourceApiName": "create-folder",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "rename_folder",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "rename-folder",
+      "sourceKind": "action",
+      "sourceApiName": "rename-folder",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trash_folder",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "trash-folder",
+      "sourceKind": "action",
+      "sourceApiName": "trash-folder",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_folder",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "restore-folder",
+      "sourceKind": "action",
+      "sourceApiName": "restore-folder",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "create_shared_space",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "create-shared-space",
+      "sourceKind": "action",
+      "sourceApiName": "create-shared-space",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "share_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "share-file",
+      "sourceKind": "action",
+      "sourceApiName": "share-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "share_folder",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "share-folder",
+      "sourceKind": "action",
+      "sourceApiName": "share-folder",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "add_shared_space_member",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "add-shared-space-member",
+      "sourceKind": "action",
+      "sourceApiName": "add-shared-space-member",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "change_permission_role",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "change-permission-role",
+      "sourceKind": "action",
+      "sourceApiName": "change-permission-role",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "unshare",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "unshare",
+      "sourceKind": "action",
+      "sourceApiName": "unshare",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "upload_revision",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "upload-revision",
+      "sourceKind": "action",
+      "sourceApiName": "upload-revision",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_revision",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "restore-revision",
+      "sourceKind": "action",
+      "sourceApiName": "restore-revision",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "add_comment",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "add-comment",
+      "sourceKind": "action",
+      "sourceApiName": "add-comment",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "resolve_comment",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "resolve-comment",
+      "sourceKind": "action",
+      "sourceApiName": "resolve-comment",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "delete_comment",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "delete-comment",
+      "sourceKind": "action",
+      "sourceApiName": "delete-comment",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "seal_encrypted_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "seal-encrypted-file",
+      "sourceKind": "action",
+      "sourceApiName": "seal-encrypted-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "revoke_encrypted_file",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "revoke-encrypted-file",
+      "sourceKind": "action",
+      "sourceApiName": "revoke-encrypted-file",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "register_device_host",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "register-device-host",
+      "sourceKind": "action",
+      "sourceApiName": "register-device-host",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "set_device_online",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "set-device-online",
+      "sourceKind": "action",
+      "sourceApiName": "set-device-online",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "capture_sync_snapshot",
+      "eventName": "ACTION_REQUEST",
+      "actionName": "capture-sync-snapshot",
+      "sourceKind": "action",
+      "sourceApiName": "capture-sync-snapshot",
+      "direction": "action",
+      "consentRequired": true,
+      "mappingStatus": "implemented"
+    }
+  ],
+  "a2UiMappings": [
+    {
+      "operationId": "file_read",
+      "surfaceId": "hozon-file",
+      "componentType": "List",
+      "dataField": "File",
+      "sourceKind": "object",
+      "sourceApiName": "File",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "folder_read",
+      "surfaceId": "hozon-folder",
+      "componentType": "List",
+      "dataField": "Folder",
+      "sourceKind": "object",
+      "sourceApiName": "Folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "shared_space_read",
+      "surfaceId": "hozon-sharedspace",
+      "componentType": "List",
+      "dataField": "SharedSpace",
+      "sourceKind": "object",
+      "sourceApiName": "SharedSpace",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "permission_read",
+      "surfaceId": "hozon-permission",
+      "componentType": "List",
+      "dataField": "Permission",
+      "sourceKind": "object",
+      "sourceApiName": "Permission",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "revision_read",
+      "surfaceId": "hozon-revision",
+      "componentType": "List",
+      "dataField": "Revision",
+      "sourceKind": "object",
+      "sourceApiName": "Revision",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "comment_read",
+      "surfaceId": "hozon-comment",
+      "componentType": "List",
+      "dataField": "Comment",
+      "sourceKind": "object",
+      "sourceApiName": "Comment",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "encrypted_file_record_read",
+      "surfaceId": "hozon-encryptedfilerecord",
+      "componentType": "List",
+      "dataField": "EncryptedFileRecord",
+      "sourceKind": "object",
+      "sourceApiName": "EncryptedFileRecord",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "device_host_read",
+      "surfaceId": "hozon-devicehost",
+      "componentType": "List",
+      "dataField": "DeviceHost",
+      "sourceKind": "object",
+      "sourceApiName": "DeviceHost",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "sync_snapshot_read",
+      "surfaceId": "hozon-syncsnapshot",
+      "componentType": "List",
+      "dataField": "SyncSnapshot",
+      "sourceKind": "object",
+      "sourceApiName": "SyncSnapshot",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "upload_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "upload_file",
+      "actionName": "upload-file",
+      "sourceKind": "action",
+      "sourceApiName": "upload-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "rename_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "rename_file",
+      "actionName": "rename-file",
+      "sourceKind": "action",
+      "sourceApiName": "rename-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "move_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "move_file",
+      "actionName": "move-file",
+      "sourceKind": "action",
+      "sourceApiName": "move-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "star_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "star_file",
+      "actionName": "star-file",
+      "sourceKind": "action",
+      "sourceApiName": "star-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "view_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "view_file",
+      "actionName": "view-file",
+      "sourceKind": "action",
+      "sourceApiName": "view-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trash_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "trash_file",
+      "actionName": "trash-file",
+      "sourceKind": "action",
+      "sourceApiName": "trash-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "restore_file",
+      "actionName": "restore-file",
+      "sourceKind": "action",
+      "sourceApiName": "restore-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "delete_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "delete_file",
+      "actionName": "delete-file",
+      "sourceKind": "action",
+      "sourceApiName": "delete-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "create_folder",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "create_folder",
+      "actionName": "create-folder",
+      "sourceKind": "action",
+      "sourceApiName": "create-folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "rename_folder",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "rename_folder",
+      "actionName": "rename-folder",
+      "sourceKind": "action",
+      "sourceApiName": "rename-folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trash_folder",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "trash_folder",
+      "actionName": "trash-folder",
+      "sourceKind": "action",
+      "sourceApiName": "trash-folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_folder",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "restore_folder",
+      "actionName": "restore-folder",
+      "sourceKind": "action",
+      "sourceApiName": "restore-folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "create_shared_space",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "create_shared_space",
+      "actionName": "create-shared-space",
+      "sourceKind": "action",
+      "sourceApiName": "create-shared-space",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "share_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "share_file",
+      "actionName": "share-file",
+      "sourceKind": "action",
+      "sourceApiName": "share-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "share_folder",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "share_folder",
+      "actionName": "share-folder",
+      "sourceKind": "action",
+      "sourceApiName": "share-folder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "add_shared_space_member",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "add_shared_space_member",
+      "actionName": "add-shared-space-member",
+      "sourceKind": "action",
+      "sourceApiName": "add-shared-space-member",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "change_permission_role",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "change_permission_role",
+      "actionName": "change-permission-role",
+      "sourceKind": "action",
+      "sourceApiName": "change-permission-role",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "unshare",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "unshare",
+      "actionName": "unshare",
+      "sourceKind": "action",
+      "sourceApiName": "unshare",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "upload_revision",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "upload_revision",
+      "actionName": "upload-revision",
+      "sourceKind": "action",
+      "sourceApiName": "upload-revision",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "restore_revision",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "restore_revision",
+      "actionName": "restore-revision",
+      "sourceKind": "action",
+      "sourceApiName": "restore-revision",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "add_comment",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "add_comment",
+      "actionName": "add-comment",
+      "sourceKind": "action",
+      "sourceApiName": "add-comment",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "resolve_comment",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "resolve_comment",
+      "actionName": "resolve-comment",
+      "sourceKind": "action",
+      "sourceApiName": "resolve-comment",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "delete_comment",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "delete_comment",
+      "actionName": "delete-comment",
+      "sourceKind": "action",
+      "sourceApiName": "delete-comment",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "seal_encrypted_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "seal_encrypted_file",
+      "actionName": "seal-encrypted-file",
+      "sourceKind": "action",
+      "sourceApiName": "seal-encrypted-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "revoke_encrypted_file",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "revoke_encrypted_file",
+      "actionName": "revoke-encrypted-file",
+      "sourceKind": "action",
+      "sourceApiName": "revoke-encrypted-file",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "register_device_host",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "register_device_host",
+      "actionName": "register-device-host",
+      "sourceKind": "action",
+      "sourceApiName": "register-device-host",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "set_device_online",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "set_device_online",
+      "actionName": "set-device-online",
+      "sourceKind": "action",
+      "sourceApiName": "set-device-online",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "capture_sync_snapshot",
+      "surfaceId": "hozon-actions",
+      "componentType": "Button",
+      "dataField": "capture_sync_snapshot",
+      "actionName": "capture-sync-snapshot",
+      "sourceKind": "action",
+      "sourceApiName": "capture-sync-snapshot",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "file_revisions",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "fileRevisions",
+      "sourceKind": "function",
+      "sourceApiName": "fileRevisions",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "files_in_folder",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "filesInFolder",
+      "sourceKind": "function",
+      "sourceApiName": "filesInFolder",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "open_comments",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "openComments",
+      "sourceKind": "function",
+      "sourceApiName": "openComments",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "recent_files",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "recentFiles",
+      "sourceKind": "function",
+      "sourceApiName": "recentFiles",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "search_files",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "searchFiles",
+      "sourceKind": "function",
+      "sourceApiName": "searchFiles",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "shared_with_me",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "sharedWithMe",
+      "sourceKind": "function",
+      "sourceApiName": "sharedWithMe",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "starred_files",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "starredFiles",
+      "sourceKind": "function",
+      "sourceApiName": "starredFiles",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "subfolders",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "subfolders",
+      "sourceKind": "function",
+      "sourceApiName": "subfolders",
+      "mappingStatus": "implemented"
+    },
+    {
+      "operationId": "trashed_files",
+      "surfaceId": "hozon-functions",
+      "componentType": "Text",
+      "dataField": "trashedFiles",
+      "sourceKind": "function",
+      "sourceApiName": "trashedFiles",
+      "mappingStatus": "implemented"
+    }
+  ],
+  "catalog": {
+    "source": "osdk/ontology.json",
+    "objects": [
+      "File",
+      "Folder",
+      "SharedSpace",
+      "Permission",
+      "Revision",
+      "Comment",
+      "EncryptedFileRecord",
+      "DeviceHost",
+      "SyncSnapshot"
+    ],
+    "actions": [
+      "upload-file",
+      "rename-file",
+      "move-file",
+      "star-file",
+      "view-file",
+      "trash-file",
+      "restore-file",
+      "delete-file",
+      "create-folder",
+      "rename-folder",
+      "trash-folder",
+      "restore-folder",
+      "create-shared-space",
+      "share-file",
+      "share-folder",
+      "add-shared-space-member",
+      "change-permission-role",
+      "unshare",
+      "upload-revision",
+      "restore-revision",
+      "add-comment",
+      "resolve-comment",
+      "delete-comment",
+      "seal-encrypted-file",
+      "revoke-encrypted-file",
+      "register-device-host",
+      "set-device-online",
+      "capture-sync-snapshot"
+    ],
+    "functions": [
+      "fileRevisions",
+      "filesInFolder",
+      "openComments",
+      "recentFiles",
+      "searchFiles",
+      "sharedWithMe",
+      "starredFiles",
+      "subfolders",
+      "trashedFiles"
+    ],
+    "toolCount": 46
+  }
+}

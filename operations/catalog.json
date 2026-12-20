@@ -1,0 +1,1262 @@
+{
+  "schema": "awai.app.operations-catalog.v1",
+  "app": {
+    "appId": "network.awai.drive",
+    "title": "Awai Drive",
+    "version": "0.2.0",
+    "description": "Awai Drive keeps files, folders, permissions, revisions, comments, devices, and sync records on this device. Writes require operation-specific consent."
+  },
+  "ontology": {
+    "rid": "ri.ontology.main.ontology.network-awai-app-hozon-v1",
+    "apiName": "networkAwaiAppHozon",
+    "displayName": "Awai Drive Ontology"
+  },
+  "objects": [
+    {
+      "apiName": "File",
+      "primaryKey": "fileId",
+      "titleProperty": "fileName",
+      "properties": [
+        "fileId",
+        "fileName",
+        "mimeType",
+        "sizeBytes",
+        "contentSha256",
+        "folderId",
+        "sharedSpaceId",
+        "ownerPersonId",
+        "currentRevisionId",
+        "encryptedRecordId",
+        "isStarred",
+        "modifiedAt",
+        "lastViewedAt",
+        "lifecycleState",
+        "trashedAt",
+        "repositoryAnchorId",
+        "canonicalTargetId",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "Folder",
+      "primaryKey": "folderId",
+      "titleProperty": "folderName",
+      "properties": [
+        "folderId",
+        "folderName",
+        "parentFolderId",
+        "sharedSpaceId",
+        "ownerPersonId",
+        "lifecycleState",
+        "trashedAt",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "SharedSpace",
+      "primaryKey": "sharedSpaceId",
+      "titleProperty": "spaceName",
+      "properties": [
+        "sharedSpaceId",
+        "spaceName",
+        "lifecycleState",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "Permission",
+      "primaryKey": "permissionId",
+      "titleProperty": "permissionId",
+      "properties": [
+        "permissionId",
+        "targetKind",
+        "fileId",
+        "folderId",
+        "sharedSpaceId",
+        "granteeKind",
+        "granteePersonId",
+        "role",
+        "permissionState",
+        "grantedAt",
+        "revokedAt",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "Revision",
+      "primaryKey": "revisionId",
+      "titleProperty": "revisionId",
+      "properties": [
+        "revisionId",
+        "fileId",
+        "revisionNumber",
+        "sizeBytes",
+        "contentSha256",
+        "encryptedRecordId",
+        "authorPersonId",
+        "savedAt",
+        "keepForever",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "Comment",
+      "primaryKey": "commentId",
+      "titleProperty": "commentId",
+      "properties": [
+        "commentId",
+        "fileId",
+        "authorPersonId",
+        "body",
+        "anchorRevisionId",
+        "commentState",
+        "postedAt",
+        "resolvedAt",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "EncryptedFileRecord",
+      "primaryKey": "encryptedRecordId",
+      "titleProperty": "encryptedRecordId",
+      "properties": [
+        "encryptedRecordId",
+        "ciphertextSizeBytes",
+        "ciphertextSha256",
+        "deviceHostId",
+        "sealState",
+        "sealedAt",
+        "revokedAt",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "DeviceHost",
+      "primaryKey": "deviceHostId",
+      "titleProperty": "deviceName",
+      "properties": [
+        "deviceHostId",
+        "deviceName",
+        "platformType",
+        "registeredAt",
+        "isOnline",
+        "attestationScore",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    {
+      "apiName": "SyncSnapshot",
+      "primaryKey": "snapshotId",
+      "titleProperty": "snapshotId",
+      "properties": [
+        "snapshotId",
+        "deviceHostId",
+        "snapshotDigest",
+        "capturedAt",
+        "fileCount",
+        "totalSizeBytes",
+        "isComplete",
+        "validationDigest",
+        "executionMode",
+        "egressPermitted",
+        "governanceStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "apiName": "upload-file",
+      "displayName": "Upload File",
+      "description": "Adds a file to an active folder. The bytes must already be sealed in an EncryptedFileRecord.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contentSha256": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ownerPersonId": {
+            "type": "string"
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contentSha256",
+          "encryptedRecordId",
+          "fileId",
+          "fileName",
+          "folderId",
+          "mimeType",
+          "modifiedAt",
+          "ownerPersonId",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "rename-file",
+      "displayName": "Rename File",
+      "description": "Renames an active file; the name must not be taken in its folder.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fileName",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "move-file",
+      "displayName": "Move File",
+      "description": "Moves an active file into another active folder.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "folderId",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "star-file",
+      "displayName": "Star or Unstar File",
+      "description": "Stars or unstars a file.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "isStarred": {
+            "type": "boolean"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "isStarred",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "view-file",
+      "displayName": "Open File",
+      "description": "Records that the user opened a file (feeds Recent).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lastViewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lastViewedAt",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "trash-file",
+      "displayName": "Move File to Trash",
+      "description": "Moves an active file to the trash.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "trashed"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "trashedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "restore-file",
+      "displayName": "Restore File",
+      "description": "Restores a trashed file into its folder, which must be active.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "delete-file",
+      "displayName": "Delete File Forever",
+      "description": "Permanently deletes a file that is already in the trash.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToDeleteParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "objectToDeleteParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "create-folder",
+      "displayName": "Create Folder",
+      "description": "Creates a folder under an active parent, or a root folder.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "folderName": {
+            "type": "string"
+          },
+          "ownerPersonId": {
+            "type": "string"
+          },
+          "parentFolderId": {
+            "type": "string"
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "folderName",
+          "ownerPersonId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "rename-folder",
+      "displayName": "Rename Folder",
+      "description": "Renames an active folder.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderName": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "folderName",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "trash-folder",
+      "displayName": "Move Folder to Trash",
+      "description": "Moves an active folder to the trash.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "trashed"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "trashedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "restore-folder",
+      "displayName": "Restore Folder",
+      "description": "Restores a trashed folder.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "lifecycleState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "create-shared-space",
+      "displayName": "Create Shared Space",
+      "description": "Creates a shared space.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sharedSpaceId": {
+            "type": "string"
+          },
+          "spaceName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sharedSpaceId",
+          "spaceName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "share-file",
+      "displayName": "Share File",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "link"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer"
+            ]
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "fileId",
+          "grantedAt",
+          "granteeKind",
+          "permissionId",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "share-folder",
+      "displayName": "Share Folder",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "link"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer"
+            ]
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "folderId",
+          "grantedAt",
+          "granteeKind",
+          "permissionId",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "add-shared-space-member",
+      "displayName": "Add Shared Space Member",
+      "description": "Adds a renrakusaki Person to a shared space. Requires a consent receipt (KOTOBA-164).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "actor": {
+            "type": "string",
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "consentReceiptId": {
+            "type": "string"
+          },
+          "consentScope": {
+            "type": "string",
+            "enum": [
+              "none",
+              "confirm",
+              "owner"
+            ]
+          },
+          "containsPersonalData": {
+            "type": "boolean"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granteeKind": {
+            "type": "string",
+            "enum": [
+              "person"
+            ]
+          },
+          "granteePersonId": {
+            "type": "string"
+          },
+          "permissionId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer",
+              "manager"
+            ]
+          },
+          "sharedSpaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "containsPersonalData",
+          "grantedAt",
+          "granteeKind",
+          "granteePersonId",
+          "permissionId",
+          "role",
+          "sharedSpaceId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "change-permission-role",
+      "displayName": "Change Access",
+      "description": "Changes the role of an active permission.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reader",
+              "commenter",
+              "writer",
+              "manager"
+            ]
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "unshare",
+      "displayName": "Remove Access",
+      "description": "Revokes an active permission.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "permissionState": {
+            "type": "string",
+            "enum": [
+              "revoked"
+            ]
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "permissionState"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "upload-revision",
+      "displayName": "Upload New Version",
+      "description": "Saves a new version of an active file and makes it current (size, hash, sealed record and modified time follow it). Revision numbers increase by one.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "authorPersonId": {
+            "type": "string"
+          },
+          "contentSha256": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "keepForever": {
+            "type": "boolean"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "revisionNumber": {
+            "type": "integer"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "authorPersonId",
+          "contentSha256",
+          "encryptedRecordId",
+          "fileId",
+          "keepForever",
+          "revisionId",
+          "revisionNumber",
+          "savedAt",
+          "sizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "restore-revision",
+      "displayName": "Restore Version",
+      "description": "Makes an earlier revision of the file current; size, hash and sealed record follow the revision.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "currentRevisionId": {
+            "type": "string"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "currentRevisionId",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "add-comment",
+      "displayName": "Add Comment",
+      "description": "Adds a comment to an active file.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "anchorRevisionId": {
+            "type": "string"
+          },
+          "authorPersonId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "authorPersonId",
+          "body",
+          "commentId",
+          "fileId",
+          "postedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "resolve-comment",
+      "displayName": "Resolve Comment",
+      "description": "Marks an open comment resolved.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "commentState": {
+            "type": "string",
+            "enum": [
+              "resolved"
+            ]
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "commentState",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "delete-comment",
+      "displayName": "Delete Comment",
+      "description": "Deletes a comment.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToDeleteParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "objectToDeleteParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "seal-encrypted-file",
+      "displayName": "Seal Encrypted File",
+      "description": "Records ciphertext sealed on an online device host.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ciphertextSha256": {
+            "type": "string"
+          },
+          "ciphertextSizeBytes": {
+            "type": "integer"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "encryptedRecordId": {
+            "type": "string"
+          },
+          "sealedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ciphertextSha256",
+          "ciphertextSizeBytes",
+          "deviceHostId",
+          "encryptedRecordId",
+          "sealedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "revoke-encrypted-file",
+      "displayName": "Revoke Encrypted File",
+      "description": "Revokes a sealed record that no active file still uses.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "objectToModifyParameter": {
+            "type": "object"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sealState": {
+            "type": "string",
+            "enum": [
+              "revoked"
+            ]
+          }
+        },
+        "required": [
+          "objectToModifyParameter",
+          "sealState"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "register-device-host",
+      "displayName": "Register Device",
+      "description": "Registers one of the user's devices.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attestationScore": {
+            "type": "number"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "platformType": {
+            "type": "string",
+            "enum": [
+              "android",
+              "macos",
+              "ios",
+              "web"
+            ]
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attestationScore",
+          "deviceHostId",
+          "deviceName",
+          "platformType",
+          "registeredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "set-device-online",
+      "displayName": "Set Device Online State",
+      "description": "Records whether a device is online.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "isOnline": {
+            "type": "boolean"
+          },
+          "objectToModifyParameter": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "isOnline",
+          "objectToModifyParameter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "capture-sync-snapshot",
+      "displayName": "Capture Sync Snapshot",
+      "description": "Records a snapshot of an online device's file tree.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deviceHostId": {
+            "type": "string"
+          },
+          "fileCount": {
+            "type": "integer"
+          },
+          "isComplete": {
+            "type": "boolean"
+          },
+          "snapshotDigest": {
+            "type": "string"
+          },
+          "snapshotId": {
+            "type": "string"
+          },
+          "totalSizeBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capturedAt",
+          "deviceHostId",
+          "fileCount",
+          "isComplete",
+          "snapshotDigest",
+          "snapshotId",
+          "totalSizeBytes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "functions": [
+    {
+      "apiName": "fileRevisions",
+      "displayName": "Version History",
+      "description": "Revisions of a file, newest first.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "filesInFolder",
+      "displayName": "Files in Folder",
+      "description": "Active files directly in a folder, sorted by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "openComments",
+      "displayName": "Open Comments",
+      "description": "Open comments on a file, oldest first.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "recentFiles",
+      "displayName": "Recent",
+      "description": "Active files by the latest of modified and last opened time, newest first.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "searchFiles",
+      "displayName": "Search",
+      "description": "Active files whose name contains the text (case-insensitive) and whose MIME type starts with the prefix (e.g. image/). Both are optional.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mimeTypePrefix": {
+            "type": "string"
+          },
+          "nameContains": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "sharedWithMe",
+      "displayName": "Shared with Me",
+      "description": "Active files someone else owns that a person can open: shared with them directly or through a shared folder. Most recently modified first.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "starredFiles",
+      "displayName": "Starred",
+      "description": "Active starred files, sorted by name.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "subfolders",
+      "displayName": "Subfolders",
+      "description": "Active folders directly in a folder, sorted by name.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "apiName": "trashedFiles",
+      "displayName": "Trash",
+      "description": "Files in the trash, most recently trashed first.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
