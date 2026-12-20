@@ -8,7 +8,7 @@ import { StrictMode, useEffect, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import metadata from "../../osdk/ontology-metadata.json";
 import { AppProvider } from "../ui/kit";
-import { createAwaiHost, type ObjectRef } from "./awaiHost";
+import { createAwaiHost, type AwaiHost, type ObjectRef } from "./awaiHost";
 import { LocalOntologyEngine, type OntologyMetadataJson } from "./localOntologyEngine";
 
 export interface RootProps {
@@ -23,11 +23,11 @@ function BoundRoot({ Root, ...props }: RootProps & { Root: ComponentType<RootPro
   return <OsdkThemeProvider defaultTheme="system"><OsdkProvider client={props.engine.createClient()}><AppProvider host={props.host ?? null} reasons={props.reasons}><Root engine={props.engine} initialOpen={props.initialOpen} /></AppProvider></OsdkProvider></OsdkThemeProvider>;
 }
 
-export async function startApp(appId: string, Root: ComponentType<RootProps>, reasons: ReadonlyArray<readonly [RegExp, string]> = []) {
+export async function startApp(appId: string, Root: ComponentType<RootProps>, reasons: ReadonlyArray<readonly [RegExp, string]> = [], options: { host?: AwaiHost } = {}) {
   const el = document.getElementById("root");
   if (!el) throw new Error("missing #root");
   document.documentElement.classList.add("awai-ui");
-  const host = createAwaiHost(appId);
+  const host = options.host ?? createAwaiHost(appId);
   try {
     await host.initialize();
   } catch {
