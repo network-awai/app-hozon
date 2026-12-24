@@ -42,12 +42,12 @@
         "pnpm --dir osdk install --frozen-lockfile --ignore-workspace",
         "npm --prefix tauri ci",
         "npm --prefix tauri/vendor/platform/awai-ui ci && npm --prefix tauri/vendor/platform/awai-ui run build",
-        "pnpm --dir osdk run build-sdk && node tauri/scripts/build.mjs && node scripts/build.mts && cd tauri && env CI=true node_modules/.bin/tauri android build --debug --apk --target x86_64"
+        "pnpm --dir osdk run build-sdk && pnpm --dir tauri run build:screen && node scripts/build.mts && cd tauri && env CI=true node_modules/.bin/tauri android build --debug --apk --target x86_64"
       ],
       "steps": [
         {
           "id": "debug-apk",
-          "run": "pnpm --dir osdk run build-sdk && node tauri/scripts/build.mjs && node scripts/build.mts && cd tauri && env CI=true node_modules/.bin/tauri android build --debug --apk --target x86_64",
+          "run": "pnpm --dir osdk run build-sdk && pnpm --dir tauri run build:screen && node scripts/build.mts && cd tauri && env CI=true node_modules/.bin/tauri android build --debug --apk --target x86_64",
           "timeoutSec": 1800
         }
       ],
