@@ -3,6 +3,7 @@ export const messages={
     "account.intro": "Passkey でこの端末を Awai アカウントに接続します。",
     "nav.files": "ファイル",
     "nav.devices": "端末",
+    "nav.settings": "設定",
     "nav.drive": "ドライブ",
     "search.byName": "ファイル名で検索",
     "search.allChip": "すべて",
@@ -116,6 +117,7 @@ export const messages={
     "account.intro": "Use your Passkey to connect this device to your Awai account.",
     "nav.files": "Files",
     "nav.devices": "Devices",
+    "nav.settings": "Settings",
     "nav.drive": "Drive",
     "search.byName": "Search file names",
     "search.allChip": "All",
@@ -124,7 +126,7 @@ export const messages={
     "search.retry": "Try again",
     "search.local": "Search this device",
     "search.clearKind": "Clear type filter",
-    "search.verified": "Signature verified · {count} devices",
+    "search.verified": "Signature verified · {count} {count:device|devices}",
     "search.snapshotVerified": "Cloud snapshot verified",
     "search.checkedAt": "Last checked {time}",
     "search.unavailable": "Could not verify the latest snapshot",
@@ -179,8 +181,8 @@ export const messages={
     "search.heading": "Search results for “{query}”",
     "search.running": "Searching this device…",
     "search.empty": "No matching files or folders.",
-    "search.count": "{count} results",
-    "search.limited": "Showing {count} results. Search reached its limit. Refine the name or browse folders.",
+    "search.count": "{count} {count:result|results}",
+    "search.limited": "Showing {count} {count:result|results}. Search reached its limit. Refine the name or browse folders.",
     "folder.up": "Parent folder",
     "folder.create": "Create folder",
     "file.import": "Add file",
@@ -255,10 +257,18 @@ export function resolveAppLanguage({storage=defaultStorage(),deviceLocale=global
   const normalized=typeof deviceLocale==='string'?deviceLocale.trim().toLowerCase():'';
   return normalized.startsWith('ja')?'ja':'en';
 }
+const BYTE_UNITS=['byte','kilobyte','megabyte','gigabyte','terabyte'];
+// Decimal units with one fraction digit (5,242,880 -> "5.2 MB"); below 1,000 the exact count, with its plural ("1 byte", "35 bytes").
+function formatBytes(lang,n){
+  let value=n,unit=0;
+  while(Math.round(value*10)/10>=1000&&unit<BYTE_UNITS.length-1){value/=1000;unit++;}
+  return new Intl.NumberFormat(lang,{style:'unit',unit:BYTE_UNITS[unit],unitDisplay:unit?'short':'long',maximumFractionDigits:1}).format(value);
+}
+// {name} inserts a value; {name:one|other} picks a word by whether that value is 1.
 export function translator(locale='ja'){
   const normalized=typeof locale==='string'?locale.trim().toLowerCase():'';
   const lang=normalized.startsWith('ja')?'ja':'en';
-  return {lang,t:(key,values={})=>{const template=messages[lang][key];if(template===undefined)throw Error('unknown-message');return template.replace(/\{([a-z]+)\}/g,(_,name)=>String(values[name]??''));},bytes:n=>new Intl.NumberFormat(lang,{style:'unit',unit:'byte',unitDisplay:'short'}).format(n)};
+  return {lang,t:(key,values={})=>{const template=messages[lang][key];if(template===undefined)throw Error('unknown-message');return template.replace(/\{([a-z]+)(?::([^|{}]*)\|([^{}]*))?\}/g,(_,name,one,other)=>one===undefined?String(values[name]??''):String(values[name])==='1'?one:other);},bytes:n=>formatBytes(lang,n)};
 }
 export function createAppTranslator(options={}){return translator(resolveAppLanguage(options));}
 export function applyTranslations(doc,{lang,t}){

@@ -223,6 +223,33 @@ test('ja and en messages have exact key parity and cover all index.html data-i18
   }
 });
 
+test('counts and sizes read naturally in both languages', () => {
+  const en = translator('en'), ja = translator('ja');
+  assert.equal(en.t('search.count', { count: '1' }), '1 result');
+  assert.equal(en.t('search.count', { count: '2' }), '2 results');
+  assert.equal(en.t('search.count', { count: '0' }), '0 results');
+  assert.match(en.t('search.limited', { count: '1' }), /^Showing 1 result\. /);
+  assert.match(en.t('search.limited', { count: '100' }), /^Showing 100 results\. /);
+  assert.equal(en.t('search.verified', { count: '1' }), 'Signature verified · 1 device');
+  assert.equal(en.t('search.verified', { count: '3' }), 'Signature verified · 3 devices');
+  assert.equal(ja.t('search.count', { count: '1' }), '1 件');
+  for (const [size, expected] of [[0, '0 bytes'], [1, '1 byte'], [35, '35 bytes'], [999, '999 bytes'],
+    [1000, '1 kB'], [999_949, '999.9 kB'], [999_950, '1 MB'], [5_242_880, '5.2 MB'], [1_073_741_824, '1.1 GB']] as const) {
+    assert.equal(en.bytes(size), expected);
+  }
+  assert.equal(ja.bytes(35), '35 バイト');
+  assert.equal(ja.bytes(5_242_880), '5.2 MB');
+});
+
+test('the settings button is named Settings and does not repeat the Devices link', async () => {
+  const html = await readFile(resolve(appDir, 'src/index.html'), 'utf8');
+  const gear = /<a class="drive-settings" href="#([^"]+)" data-i18n-aria="([^"]+)"/.exec(html)!;
+  assert.equal(gear[2], 'nav.settings');
+  assert.equal(messages.en['nav.settings'], 'Settings');
+  assert.match(html, new RegExp(`id="${gear[1]}"`));
+  assert.equal(html.split(`href="#${gear[1]}"`).length, 2);
+});
+
 test('applyTranslations updates html.lang, static nodes, and WNFS sharing vault panel nodes live', async () => {
   const prevDoc = globalThis.document;
   let mounted: FakeNode | null = null;
@@ -628,4 +655,6 @@ test('Android string resources have en default, ja parity, and zero hardcoded Ja
   assert.match(drivePlugin, /q\.has\("lang"\)\s*&&\s*!q\.isNull\("lang"\)/);
   assert.match(mainActivity, /R\.string\.handover_moved/);
   assert.match(driveDocs, /R\.string\.documents_root_title/);
+  assert.match(driveDocs, /"mime_types","icon"\}:projection/);
+  assert.match(driveDocs, /col\.equals\("icon"\)\?R\.mipmap\.ic_launcher:/);
 });

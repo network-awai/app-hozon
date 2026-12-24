@@ -10,6 +10,8 @@ public final class DriveFiles {
  public static final long MAX_BYTES=1073741824L, RESERVE=64L*1024*1024;
  public static final int BUFFER=65536, MAX_ENTRIES=1000;
  private static final String SAF_OWNER_MARKER=".awai-cache-owner.v1.json";
+ private static final String WRITER_LOCK=".pending-writer.lock";
+ private static final Object PUBLISH=new Object();
  private final File root;
  public DriveFiles(File base)throws IOException{Files.createDirectories(base.toPath());root=base.getCanonicalFile();}
  public static String name(String n)throws IOException{
@@ -42,11 +44,16 @@ public final class DriveFiles {
    // Android denies hard links in app storage. Serialize this private adapter's
    // writers with an OS lock, recheck no-clobber while holding it, then publish
    // with one atomic rename. Both exported document providers are read-only.
-   try(RandomAccessFile guard=new RandomAccessFile(new File(dir,".pending-writer.lock"),"rw")){
+   // The one lock file stays in the store root and is never deleted: removing a
+   // lock file while another writer opens it would let both hold "the" lock.
+   synchronized(PUBLISH){try(RandomAccessFile guard=new RandomAccessFile(new File(root,WRITER_LOCK),"rw")){
     FileLock lock;try{lock=guard.getChannel().tryLock();}catch(OverlappingFileLockException e){throw new IOException("file-busy");}
     if(lock==null)throw new IOException("file-busy");
-    try{if(Files.exists(dest.toPath(),LinkOption.NOFOLLOW_LINKS))throw new FileAlreadyExistsException("file-exists");Files.move(tmp,dest.toPath(),StandardCopyOption.ATOMIC_MOVE);published=true;}finally{lock.release();}
-   }
+    try{if(Files.exists(dest.toPath(),LinkOption.NOFOLLOW_LINKS))throw new FileAlreadyExistsException("file-exists");Files.move(tmp,dest.toPath(),StandardCopyOption.ATOMIC_MOVE);published=true;
+     // Earlier versions left a lock file in every folder they wrote to; it kept the folder from being empty.
+     if(!dir.equals(root))try{Files.deleteIfExists(new File(dir,WRITER_LOCK).toPath());}catch(IOException leftover){/* the file itself is saved */}
+    }finally{lock.release();}
+   }}
    StringBuilder h=new StringBuilder();for(byte b:digest.digest())h.append(String.format(Locale.ROOT,"%02x",b&255));return h.toString();
   }finally{Files.deleteIfExists(tmp);}
  }
