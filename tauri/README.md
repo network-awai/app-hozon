@@ -19,7 +19,12 @@ Uninstalling/clearing app data or losing device keys can make remote snapshots
 unreadable. Keep original data; independent owner recovery is not implemented.
 See [encryption, custody and transport boundaries](docs/encrypted-sync.md).
 
-AWAI-4118's design set (design only, not implemented): [Drive host IPC](docs/drive-host-ipc.md),
+On Android, `DriveHostService` keeps the data of other Awai apps in one volume (AWAI-4119). Each app
+gets its own namespace of 64 MiB and hands over ciphertext only. The host itself is
+`vendor/awai-disk-host`, a pinned copy of `rust/disk-host` in network-awai/awai-fs; change it there.
+What is built and what is not: [Drive host IPC §2.5](docs/drive-host-ipc.md).
+
+AWAI-4118's design set (design only, apart from that service): [Drive host IPC](docs/drive-host-ipc.md),
 [Portable-USB custody](docs/portable-usb-custody.md), [P0 measurement plan](docs/p0-measurement-plan.md),
 [child-issue proposal](docs/awai-4118-child-issues.md).
 Who decides about saving, evicting and deleting: [responsibility boundary](docs/responsibility-boundary.md).

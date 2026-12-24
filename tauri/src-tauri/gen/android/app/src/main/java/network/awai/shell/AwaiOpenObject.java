@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
@@ -123,14 +124,19 @@ public final class AwaiOpenObject {
     public static JSONObject toPendingJson(Intent intent) {
         ParseResult result = parsePending(intent);
         JSONObject out = new JSONObject();
-        if (result.isValid()) {
-            out.put(EXTRA_OBJECT_TYPE, result.objectType);
-            out.put(EXTRA_PRIMARY_KEY, result.primaryKey);
-        } else if (result.isInvalid()) {
-            out.put("error", result.errorCode);
-            if (result.objectType != null) {
+        try {
+            if (result.isValid()) {
                 out.put(EXTRA_OBJECT_TYPE, result.objectType);
+                out.put(EXTRA_PRIMARY_KEY, result.primaryKey);
+            } else if (result.isInvalid()) {
+                out.put("error", result.errorCode);
+                if (result.objectType != null) {
+                    out.put(EXTRA_OBJECT_TYPE, result.objectType);
+                }
             }
+        } catch (JSONException e) {
+            // Only a null name or a non-finite number can cause this; neither is written here.
+            throw new IllegalStateException(e);
         }
         return out;
     }

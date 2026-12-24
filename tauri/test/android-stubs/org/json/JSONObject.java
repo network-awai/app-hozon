@@ -3,10 +3,10 @@ import java.util.*;
 /** Test-only minimal org.json.JSONObject shadow for JVM boundary testing. */
 public final class JSONObject {
  private final Map<String,Object> map=new LinkedHashMap<>();
- public JSONObject put(String name,Object value){map.put(name,value);return this;}
- public JSONObject put(String name,boolean value){map.put(name,value);return this;}
- public JSONObject put(String name,int value){map.put(name,value);return this;}
- public JSONObject put(String name,long value){map.put(name,value);return this;}
+ public JSONObject put(String name,Object value) throws JSONException{map.put(name,value);return this;}
+ public JSONObject put(String name,boolean value) throws JSONException{map.put(name,value);return this;}
+ public JSONObject put(String name,int value) throws JSONException{map.put(name,value);return this;}
+ public JSONObject put(String name,long value) throws JSONException{map.put(name,value);return this;}
  public boolean has(String name){return map.containsKey(name);}
  public Object get(String name){
   if(!map.containsKey(name))throw new RuntimeException("No value for "+name);

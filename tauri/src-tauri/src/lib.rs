@@ -3,6 +3,8 @@ struct AndroidDrive(tauri::plugin::PluginHandle<tauri::DynRuntime>);
 #[cfg(target_os="android")]
 struct AwaiShell(tauri::plugin::PluginHandle<tauri::DynRuntime>);
 mod shell;
+#[cfg(target_os="android")]
+mod host;
 #[cfg(target_os="macos")]
 mod desktop;
 #[tauri::command]

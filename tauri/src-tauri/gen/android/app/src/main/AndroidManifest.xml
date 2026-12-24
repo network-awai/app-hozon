@@ -8,6 +8,8 @@
     <!-- Package handover between network.awai.drive (retired) and network.awai.hozon, same signer only. -->
     <permission android:name="network.awai.permission.PACKAGE_HANDOVER" android:protectionLevel="signature" />
     <uses-permission android:name="network.awai.permission.PACKAGE_HANDOVER" />
+    <!-- Other Awai apps keep their data in this app's storage host (DriveHostService), same signer only. -->
+    <permission android:name="network.awai.drive.permission.HOST_IPC" android:protectionLevel="signature" />
     <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/><!-- Other Awai apps this app may hand an object to. --><intent><action android:name="network.awai.intent.action.OPEN_OBJECT" /></intent></queries>
     <application
         android:allowBackup="false"
@@ -64,6 +66,8 @@
             android:resource="@xml/file_paths" />
         </provider>
         <provider android:name=".HandoverProvider" android:authorities="${applicationId}.handover" android:enabled="${handoverExport}" android:exported="true" android:permission="network.awai.permission.PACKAGE_HANDOVER" />
+        <!-- Its own process owns the volume, so this app's screens can crash without stopping a save. -->
+        <service android:name=".DriveHostService" android:process=":host" android:enabled="${driveHost}" android:exported="true" android:permission="network.awai.drive.permission.HOST_IPC"><intent-filter><action android:name="network.awai.drive.action.HOST" /></intent-filter></service>
         <provider android:name=".DriveDocuments" android:authorities="${applicationId}.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS"><intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter></provider>
     </application>
 </manifest>

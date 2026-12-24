@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# src-tauri/src/host.rs finds these methods by name.
+-keep class network.awai.hozon.DriveHostNative { native <methods>; }
