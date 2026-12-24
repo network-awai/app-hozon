@@ -30,6 +30,8 @@ android {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         applicationId = if (packageRole == "legacy") predecessorId else successorId
         manifestPlaceholders["handoverExport"] = (packageRole == "legacy").toString()
+        // The retired ID never opens a volume: its data moves to the successor.
+        manifestPlaceholders["driveHost"] = (packageRole == "successor").toString()
         buildConfigField("String", "PACKAGE_ROLE", "\"$packageRole\"")
         buildConfigField("String", "HANDOVER_PREDECESSOR", "\"$predecessorId\"")
         buildConfigField("String", "HANDOVER_SUCCESSOR", "\"$successorId\"")
@@ -38,7 +40,7 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
-    sourceSets.getByName("main").java.srcDir("../../../../../../packages/awai-system-bars/android")
+    sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-system-bars/android")
     buildTypes {
         getByName("debug") {
             if (System.getenv("AWAI_WNFS_QA") == "1") applicationIdSuffix = ".awai3401"
@@ -67,6 +69,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        aidl = true
     }
 }
 
