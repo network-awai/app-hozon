@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {searchFiles, searchCatalog} from '../src/search.js';
+import {fileKind, searchFiles, searchCatalog} from '../src/search.js';
 
 const entry = (path, directory = false) => ({ path, directory, name: path.split('/').at(-1) });
 
@@ -54,4 +54,11 @@ test('local and cloud type filters work with or without a name', async () => {
     { path: 'trip/day.jpg', sourceDevice: 'desktop' }];
   assert.deepEqual(searchCatalog('', 'image', duplicatePath).entries.map(row => row.sourceDevice),
     ['desktop', 'phone']);
+});
+
+test('every row has a kind, also when the file type is not known', () => {
+  assert.equal(fileKind(entry('trip', true)), 'folder');
+  assert.equal(fileKind(entry('day.JPG')), 'image');
+  for (const name of ['payload.bin', 'README', '.profile']) assert.equal(fileKind(entry(name)), 'file');
+  assert.deepEqual(searchCatalog('', 'document', [entry('payload.bin')]).entries, []);
 });

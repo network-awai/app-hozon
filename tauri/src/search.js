@@ -12,9 +12,9 @@ export function fileKind(item) {
   if (item.directory) return 'folder';
   const name = searchKey(item.name);
   const dot = name.lastIndexOf('.');
-  if (dot < 1) return null;
+  if (dot < 1) return 'file';
   const suffix = name.slice(dot + 1);
-  return Object.keys(extensions).find(kind => extensions[kind].has(suffix)) ?? null;
+  return Object.keys(extensions).find(kind => extensions[kind].has(suffix)) ?? 'file';
 }
 
 function matches(needle, kind, item) {
