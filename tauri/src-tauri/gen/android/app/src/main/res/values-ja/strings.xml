@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Awai Drive</string>
+    <string name="main_activity_title">Awai Drive</string>
+    <string name="handover_moved">Awai Drive は Hozon (network.awai.hozon) に移りました。ファイルは新しいアプリに引き継がれます。</string>
+    <string name="open_file_chooser_title">ファイルを開く</string>
+    <string name="documents_root_title">Awai Drive · この端末</string>
+</resources>

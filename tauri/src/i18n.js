@@ -90,7 +90,27 @@ export const messages={
     "error.import-cancelled": "取り込みをキャンセルしました。",
     "error.local-provider-required": "この端末のファイルを選んでください。",
     "error.import-unavailable": "この版の macOS では取り込みに対応していません。",
-    "error.unknown": "操作を完了できませんでした。元のファイルは変更していません。"
+    "error.unknown": "操作を完了できませんでした。元のファイルは変更していません。",
+    "language.title": "表示言語",
+    "language.label": "アプリの言語",
+    "language.ja": "日本語",
+    "language.en": "English",
+    "share.heading": "スナップショットの共有",
+    "share.input": "受信者情報または共有情報",
+    "share.output": "共有の出力",
+    "share.recipients": "共有先",
+    "share.advice": "相手のアカウント DID と鍵の指紋を本人と照合してください。同期すると新しい共有情報が表示されます。失効は今後のスナップショットに適用されます。",
+    "share.senderPlaceholder": "共有元から確認したアカウント DID",
+    "share.showKey": "受信者情報を表示",
+    "share.showKeyDone": "受信者情報を表示しました。",
+    "share.addRecipient": "受信者を追加",
+    "share.addRecipientDone": "次の同期の受信者を追加しました。",
+    "share.revoke": "次回以降の共有を失効",
+    "share.revokeDone": "今後のスナップショットから受信者を除外しました。",
+    "share.restore": "共有スナップショットを復元",
+    "share.restoredFolder": "復元した共有フォルダ {folder}",
+    "share.renewProof": "受信者情報の更新が必要です {recipients}",
+    "share.approvalIncomplete": "共有の承認を完了できませんでした {recipients}"
   },
   "en": {
     "account.intro": "Use your Passkey to connect this device to your Awai account.",
@@ -183,7 +203,68 @@ export const messages={
     "error.import-cancelled": "Import cancelled.",
     "error.local-provider-required": "Choose a file stored on this device.",
     "error.import-unavailable": "Import is not available in this macOS version.",
-    "error.unknown": "The operation could not be completed. The original file has not been changed."
+    "error.unknown": "The operation could not be completed. The original file has not been changed.",
+    "language.title": "Language",
+    "language.label": "App language",
+    "language.ja": "日本語",
+    "language.en": "English",
+    "share.heading": "Snapshot sharing",
+    "share.input": "Recipient or snapshot grant",
+    "share.output": "Sharing output",
+    "share.recipients": "Shared with",
+    "share.advice": "Confirm the account DID and key fingerprint with the other person. Sync to issue new grants. Removing a recipient affects future snapshots.",
+    "share.senderPlaceholder": "Expected sender account DID",
+    "share.showKey": "Show my public key",
+    "share.showKeyDone": "Recipient information is ready.",
+    "share.addRecipient": "Add recipient",
+    "share.addRecipientDone": "Recipient added for the next sync.",
+    "share.revoke": "Revoke for future snapshots",
+    "share.revokeDone": "Recipient removed for future snapshots.",
+    "share.restore": "Restore shared snapshot",
+    "share.restoredFolder": "Shared folder: {folder}",
+    "share.renewProof": "Renew recipient information for {recipients}",
+    "share.approvalIncomplete": "Share approval did not complete for {recipients}"
   }
 };
-export function translator(locale='ja'){const lang=locale.toLowerCase().startsWith('ja')?'ja':'en';return {lang,t:(key,values={})=>{const template=messages[lang][key];if(template===undefined)throw Error('unknown-message');return template.replace(/\{([a-z]+)\}/g,(_,name)=>String(values[name]??''));},bytes:n=>new Intl.NumberFormat(lang,{style:'unit',unit:'byte',unitDisplay:'short'}).format(n)};}
+export const LANGUAGE_STORAGE_KEY='awai.hozon.language';
+export const SUPPORTED_LANGUAGES=Object.freeze(['ja','en']);
+function defaultStorage(){try{return globalThis.localStorage??null;}catch{return null;}}
+export function normalizeLanguagePreference(value){
+  if(typeof value!=='string')return null;
+  const normalized=value.trim().toLowerCase();
+  if(/^ja(?:-[a-z0-9]+)*$/.test(normalized))return 'ja';
+  if(/^en(?:-[a-z0-9]+)*$/.test(normalized))return 'en';
+  return null;
+}
+export function readLanguagePreference(storage=defaultStorage()){
+  try{return normalizeLanguagePreference(storage?.getItem?.(LANGUAGE_STORAGE_KEY));}catch{return null;}
+}
+export function writeLanguagePreference(value,storage=defaultStorage()){
+  if(value===null||value===undefined||value===''||value==='auto'){
+    try{storage?.removeItem?.(LANGUAGE_STORAGE_KEY);}catch{}
+    return null;
+  }
+  const normalized=normalizeLanguagePreference(value);
+  if(normalized===null)throw Error('invalid-language');
+  try{storage?.setItem?.(LANGUAGE_STORAGE_KEY,normalized);}catch{}
+  return normalized;
+}
+export function resolveAppLanguage({storage=defaultStorage(),deviceLocale=globalThis.navigator?.language}={}){
+  const persisted=readLanguagePreference(storage);
+  if(persisted!==null)return persisted;
+  const normalized=typeof deviceLocale==='string'?deviceLocale.trim().toLowerCase():'';
+  return normalized.startsWith('ja')?'ja':'en';
+}
+export function translator(locale='ja'){
+  const normalized=typeof locale==='string'?locale.trim().toLowerCase():'';
+  const lang=normalized.startsWith('ja')?'ja':'en';
+  return {lang,t:(key,values={})=>{const template=messages[lang][key];if(template===undefined)throw Error('unknown-message');return template.replace(/\{([a-z]+)\}/g,(_,name)=>String(values[name]??''));},bytes:n=>new Intl.NumberFormat(lang,{style:'unit',unit:'byte',unitDisplay:'short'}).format(n)};
+}
+export function createAppTranslator(options={}){return translator(resolveAppLanguage(options));}
+export function applyTranslations(doc,{lang,t}){
+  doc.documentElement.lang=lang;
+  doc.querySelectorAll('[data-i18n]').forEach(n=>{n.textContent=t(n.dataset.i18n);});
+  doc.querySelectorAll('[data-i18n-aria]').forEach(n=>{n.setAttribute('aria-label',t(n.dataset.i18nAria));});
+  doc.querySelectorAll('[data-i18n-placeholder]').forEach(n=>{n.setAttribute('placeholder',t(n.dataset.i18nPlaceholder));});
+  return {lang};
+}

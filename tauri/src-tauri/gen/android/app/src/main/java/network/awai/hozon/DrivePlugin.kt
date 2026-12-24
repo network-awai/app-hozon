@@ -1,6 +1,8 @@
 package network.awai.hozon
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.result.ActivityResult
@@ -16,6 +18,7 @@ import org.json.JSONArray
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.file.FileAlreadyExistsException
+import java.util.Locale
 import java.util.concurrent.Executors
 @TauriPlugin
 class DrivePlugin(private val owner:Activity):Plugin(owner){
@@ -24,6 +27,17 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
  private val account by lazy{DriveAccountLink(owner)}
  private val saf by lazy{DriveSafSession(owner)}
  private val local by lazy{DriveFiles(File(owner.filesDir,"drive-local-v1"))}
+ private fun localizedContext(lang:String?):Context{
+  val normalized=lang?.trim()?.lowercase(Locale.ROOT)?:""
+  val tag=when{
+   Regex("^ja(?:-[a-z0-9]+)*$").matches(normalized)->"ja"
+   Regex("^en(?:-[a-z0-9]+)*$").matches(normalized)->"en"
+   else->return owner
+  }
+  val config=Configuration(owner.resources.configuration)
+  config.setLocale(Locale.forLanguageTag(tag))
+  return owner.createConfigurationContext(config)
+ }
  private fun sync(parent:String){val dir=local.resolve(parent);require(dir.isDirectory);val fd=android.system.Os.open(dir.path,android.system.OsConstants.O_RDONLY,0);try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}}
  private fun args(i:Invoke):JSONObject{val raw=i.getArgs().getString("payload");require(raw.toByteArray().size<=131072);return JSONObject(raw)}
  private fun code(e:Exception):String{android.util.Log.w("AwaiDrive",e.javaClass.simpleName+":"+e.stackTrace.take(10).joinToString(";"){it.className+"."+it.methodName+":"+it.lineNumber});if(e is FileAlreadyExistsException)return "file-exists";return e.message?.takeIf{it in setOf("invalid-name","invalid-path","storage-full","storage-unavailable","file-too-large","entry-limit","file-busy","source-size-changed","local-provider-required","unsynced-data","recovery-required","restore-mismatch","sync-size-limit","account-mismatch","account-device-key-missing","invalid-account-link","account-broker-unavailable","account-approval-denied","account-vault-mismatch","file-exists","cache-cancelled","cache-absent","permission-lost","persist-unsupported","invalid-saf-record","invalid-bytes","blob-absent","cache-corrupt","sha-mismatch","cache-limit","foreign-directory-refused")}?:"drive-operation-failed"}
@@ -39,7 +53,15 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
    startActivityForResult(i,intent,"accountApproved")
   }
   "pick"->{local.resolve(q.getString("parent"));val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(i,intent,"picked")}
-  "open"->{val f=local.resolve(q.getString("path"));require(f.isFile);val uri=FileProvider.getUriForFile(owner,owner.packageName+".fileprovider",f);val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,DriveDocuments.mime(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);owner.startActivity(Intent.createChooser(intent,"ファイルを開く"));i.resolve()}
+  "open"->{
+   val f=local.resolve(q.getString("path"));require(f.isFile)
+   val uri=FileProvider.getUriForFile(owner,owner.packageName+".fileprovider",f)
+   val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,DriveDocuments.mime(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+   val requestedLang=if(q.has("lang")&&!q.isNull("lang"))q.optString("lang","")else""
+   val chooserTitle=localizedContext(requestedLang).getString(R.string.open_file_chooser_title)
+   owner.startActivity(Intent.createChooser(intent,chooserTitle))
+   i.resolve()
+  }
   "list","mkdir","createText"->worker.execute{try{val parent=q.getString("parent");when(q.getString("op")){
    "list"->{val rows=JSONArray();for(f in local.list(parent))rows.put(JSONObject().put("name",f.name).put("path",local.path(f)).put("directory",f.isDirectory).put("bytes",f.length()).put("local",true).put("remoteVerified",false));i.resolve(JSObject().put("entries",rows))}
    "mkdir"->{local.mkdir(parent,q.getString("name"));sync(parent);i.resolve()}

@@ -1,19 +1,24 @@
+import { translator } from './i18n.js';
+
 export function mountWnfsSharing(controls, sync, task, enabled, refresh) {
   if (!enabled) return () => {};
-  const ja = document.documentElement.lang === 'ja';
-  const label = (en, jp) => ja ? jp : en;
+  const translate = (key, values) => translator(document.documentElement.lang || 'en').t(key, values);
   const details = document.createElement('details');
   const heading = document.createElement('summary');
-  heading.textContent = label('Snapshot sharing', 'スナップショットの共有');
+  heading.dataset.i18n = 'share.heading';
+  heading.textContent = translate('share.heading');
   const input = document.createElement('textarea');
   input.maxLength = 16384;
-  input.setAttribute('aria-label', label('Recipient or snapshot grant', '受信者情報または共有情報'));
+  input.dataset.i18nAria = 'share.input';
+  input.setAttribute('aria-label', translate('share.input'));
   const output = document.createElement('textarea');
   output.readOnly = true;
-  output.setAttribute('aria-label', label('Sharing output', '共有の出力'));
+  output.dataset.i18nAria = 'share.output';
+  output.setAttribute('aria-label', translate('share.output'));
   const recipientsLabel = document.createElement('label');
   recipientsLabel.htmlFor = 'wnfs-issued-recipient';
-  recipientsLabel.textContent = label('Shared with', '共有先');
+  recipientsLabel.dataset.i18n = 'share.recipients';
+  recipientsLabel.textContent = translate('share.recipients');
   const recipients = document.createElement('select');
   recipients.id = recipientsLabel.htmlFor;
   recipients.hidden = recipientsLabel.hidden = true;
@@ -24,22 +29,24 @@ export function mountWnfsSharing(controls, sync, task, enabled, refresh) {
   };
   recipients.onchange = showGrant;
   const advice = document.createElement('p');
-  advice.textContent = label(
-    'Confirm the account DID and key fingerprint with the other person. Sync to issue new grants. Removing a recipient affects future snapshots.',
-    '相手のアカウント DID と鍵の指紋を本人と照合してください。同期すると新しい共有情報が表示されます。失効は今後のスナップショットに適用されます。');
+  advice.dataset.i18n = 'share.advice';
+  advice.textContent = translate('share.advice');
   const sender = document.createElement('input');
   sender.type = 'text';
   sender.maxLength = 132;
-  sender.placeholder = label('Expected sender account DID', '共有元から確認したアカウント DID');
+  sender.dataset.i18nPlaceholder = 'share.senderPlaceholder';
+  sender.dataset.i18nAria = 'share.senderPlaceholder';
+  sender.placeholder = translate('share.senderPlaceholder');
   sender.setAttribute('aria-label', sender.placeholder);
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   details.append(heading, advice, input, sender);
   const actions = document.createElement('div');
-  function button(text, callback) {
+  function button(key, callback) {
     const control = document.createElement('button');
     control.type = 'button';
-    control.textContent = text;
+    control.dataset.i18n = key;
+    control.textContent = translate(key);
     control.onclick = () => task(async () => {
       const result = await callback();
       status.textContent = result;
@@ -47,27 +54,27 @@ export function mountWnfsSharing(controls, sync, task, enabled, refresh) {
     actions.append(control);
   }
   const parse = () => JSON.parse(input.value);
-  button(label('Show my public key', '受信者情報を表示'), async () => {
+  button('share.showKey', async () => {
     const information = await sync.publicSnapshotRecipient();
     recipients.hidden = recipientsLabel.hidden = true;
     output.value = JSON.stringify(information, null, 2);
-    return label('Recipient information is ready.', '受信者情報を表示しました。');
+    return translate('share.showKeyDone');
   });
-  button(label('Add recipient', '受信者を追加'), async () => {
+  button('share.addRecipient', async () => {
     await sync.grantSnapshotRecipient(parse());
-    return label('Recipient added for the next sync.', '次の同期の受信者を追加しました。');
+    return translate('share.addRecipientDone');
   });
-  button(label('Revoke for future snapshots', '次回以降の共有を失効'), async () => {
+  button('share.revoke', async () => {
     const value = parse();
     await sync.revokeSnapshotRecipient(value.publicKey?.id ?? value.id);
-    return label('Recipient removed for future snapshots.', '今後のスナップショットから受信者を除外しました。');
+    return translate('share.revokeDone');
   });
-  button(label('Restore shared snapshot', '共有スナップショットを復元'), async () => {
+  button('share.restore', async () => {
     const value = parse();
     const grant = Array.isArray(value) && value.length === 1 ? value[0] : value;
     const result = await sync.restoreSharedSnapshot(grant, sender.value.trim());
     await refresh();
-    return label('Shared folder: ', '復元した共有フォルダ ') + result.folder;
+    return translate('share.restoredFolder', { folder: result.folder });
   });
   details.append(actions, recipientsLabel, recipients, output, status);
   controls.after(details);
@@ -86,10 +93,10 @@ export function mountWnfsSharing(controls, sync, task, enabled, refresh) {
     const pending = snapshot.unpublishedRecipients ?? [];
     const warnings = [];
     if (needsProof.length) {
-      warnings.push(label('Renew recipient information for ', '受信者情報の更新が必要です ') + needsProof.join(', '));
+      warnings.push(translate('share.renewProof', { recipients: needsProof.join(', ') }));
     }
     if (pending.length) {
-      warnings.push(label('Share approval did not complete for ', '共有の承認を完了できませんでした ') + pending.join(', '));
+      warnings.push(translate('share.approvalIncomplete', { recipients: pending.join(', ') }));
     }
     status.textContent = warnings.join(' / ');
     if (warnings.length) details.open = true;

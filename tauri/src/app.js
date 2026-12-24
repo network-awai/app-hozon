@@ -3,19 +3,20 @@ import {bind_native} from './awai-ui/index.js';
 bind_native(document.documentElement,{tonal:'.tonal,.secondary',text:'#files button'});
 import*as encryptedSync from'./sync.js';
 import './core.js';
-import {translator,messages} from './i18n.js';
+import {messages,LANGUAGE_STORAGE_KEY,createAppTranslator,applyTranslations,readLanguagePreference,writeLanguagePreference} from './i18n.js';
 import {searchFiles,searchCatalog,fileKind} from './search.js';
 import {createDriveAccountLink} from './account-link.js';
 import {createSafCache} from './saf-cache.js';
 import {runtimeFor,accountOperation} from './sync-contract.js';
 import {accountLinkEnabled} from './sync-config.js';
-const {lang,t,bytes}=translator(navigator.language);document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(n=>n.textContent=t(n.dataset.i18n));document.querySelectorAll('[data-i18n-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.i18nAria)));
+let {lang,t,bytes}=createAppTranslator();
+applyTranslations(document,{lang,t});
 import {createHost} from './host.js';
 import {clientRuntimeProblems,createClientConsentHost,createClientOperationBroker} from './runtime.js';
 const descriptor={schema:'kotoba.app.client-runtime.v1',target:'browser',profile:'trusted-page-v1',entry:'index.html','local-state':{adapter:'memory',schema:'awai.drive.view.v1',version:1},workers:[],operations:[]};
 if(clientRuntimeProblems(descriptor,[],location.origin).length)throw Error('invalid-runtime');
 createClientOperationBroker({runtime:descriptor,requestedCapabilities:[],approvedOperations:[],hostSupportedOperations:[],consentHost:createClientConsentHost()});
-const core=window.AwaiDriveCore,$=id=>document.getElementById(id),host=createHost({appId:'network.awai.drive'});let parent='',busy=false,mode='mkdir';
+const core=window.AwaiDriveCore,$=id=>document.getElementById(id),host=createHost({appId:'network.awai.drive'});let parent='',busy=false,mode='mkdir',refreshAccountLanguage=()=>{};
 
 function syncNavigation() {
   const section = location.hash || '#drive-search';
@@ -67,7 +68,7 @@ function renderEntries(entries, showLocation = false, cloud = false) {
         await list();
         $('files').focus();
       } else {
-        await call('open', { path: item.path });
+        await call('open', { path: item.path, lang });
       }
     });
     row.append(content);
@@ -179,6 +180,38 @@ function edit(op){mode=op;$('title').textContent=t(op==='mkdir'?'folder.create':
 $('folder').onclick=()=>edit('mkdir');$('note').onclick=()=>edit('createText');$('cancel').onclick=()=>$('edit').close();
 $('entry').onsubmit=e=>{e.preventDefault();if(!core.validName($('name').value)){$('form-error').textContent=t('error.invalid-name');return;}task(async()=>{await call(mode,{name:$('name').value,text:$('content').value});$('edit').close();await list();message(t('status.saved'));});};
 window.AwaiDriveSaf=createSafCache(call);
+function syncLanguageUi() {
+  const control = $('app-language');
+  if (control) control.value = lang;
+}
+function applyResolvedLanguage() {
+  ({ lang, t, bytes } = createAppTranslator());
+  applyTranslations(document, { lang, t });
+  syncLanguageUi();
+  $('path').textContent = parent || t('storage.root');
+  if ($('edit').open) $('title').textContent = t(mode === 'mkdir' ? 'folder.create' : 'file.note');
+  refreshAccountLanguage();
+  if (!busy) {
+    if ($('search-heading').hidden) task(list);
+    else $('search-form').requestSubmit();
+  }
+}
+function setAppLanguage(value) {
+  writeLanguagePreference(value);
+  applyResolvedLanguage();
+  return lang;
+}
+syncLanguageUi();
+if ($('app-language')) $('app-language').onchange = () => { setAppLanguage($('app-language').value); };
+window.addEventListener('storage', event => {
+  if (event.key === LANGUAGE_STORAGE_KEY || event.key === null) applyResolvedLanguage();
+});
+window.AwaiDriveLanguage = Object.freeze({
+  get: () => lang,
+  getPersisted: () => readLanguagePreference(),
+  set: value => setAppLanguage(value),
+  clear: () => setAppLanguage(null),
+});
 await task(async()=>{await host.initialize();await list();});
 
 const showGrants = mountWnfsSharing($('sync').parentElement, encryptedSync, task, encryptedSync.sharingEnabled, list);
@@ -211,9 +244,20 @@ if (accountLinkEnabled && /Android/i.test(navigator.userAgent)) {
     approve: ({capability, service, operation}, input, signal) =>
       accountBroker.invoke({capability, service, operation}, {input, init: {method: 'GET'}}, {signal}),
   });
-  let pending, waiting;
-  const status = value => { $('account-status').textContent = value; };
-  const showAccount = value => status(value ? t('account.linked', {did: value.accountDid}) : t('account.unlinked'));
+  let pending, waiting, accountState, accountStatusKey;
+  const status = (value, key = null) => {
+    accountStatusKey = key;
+    $('account-status').textContent = value;
+  };
+  const showAccount = value => {
+    accountState = value;
+    status(value ? t('account.linked', {did: value.accountDid}) : t('account.unlinked'), value ? 'account.linked' : 'account.unlinked');
+  };
+  refreshAccountLanguage = () => {
+    if (pending?.code) $('account-code').textContent = t('account.code', {code: pending.code});
+    if (accountStatusKey === 'account.linked' && accountState) status(t('account.linked', {did: accountState.accountDid}), accountStatusKey);
+    else if (accountStatusKey) status(t(accountStatusKey), accountStatusKey);
+  };
   const clearRequest = () => {
     pending = undefined;
     $('account-url').value = '';
@@ -221,7 +265,7 @@ if (accountLinkEnabled && /Android/i.test(navigator.userAgent)) {
     $('account-request').hidden = true;
   };
   $('drive-account').hidden = false;
-  account.linkedAccount().then(showAccount).catch(() => status(t('account.failed')));
+  account.linkedAccount().then(showAccount).catch(() => status(t('account.failed'), 'account.failed'));
   $('account-begin').onclick = async () => {
     if (waiting) return;
     $('account-begin').disabled = true;
@@ -233,7 +277,7 @@ if (accountLinkEnabled && /Android/i.test(navigator.userAgent)) {
       $('account-url').focus();
       status('');
     } catch {
-      status(t('account.failed'));
+      status(t('account.failed'), 'account.failed');
     } finally {
       $('account-begin').disabled = false;
     }
@@ -245,11 +289,12 @@ if (accountLinkEnabled && /Android/i.test(navigator.userAgent)) {
     const timer = setTimeout(() => waiting.abort(), 10 * 60 * 1000);
     $('account-receive').disabled = true;
     try {
-      status(t('account.waiting'));
+      status(t('account.waiting'), 'account.waiting');
       showAccount(await pending.finish(signal));
     } catch (error) {
-      status(t(signal.aborted || error.message === 'client operation was not approved'
-        ? 'account.cancelled' : error.message === 'account-mismatch' ? 'account.mismatch' : 'account.failed'));
+      const key = signal.aborted || error.message === 'client operation was not approved'
+        ? 'account.cancelled' : error.message === 'account-mismatch' ? 'account.mismatch' : 'account.failed';
+      status(t(key), key);
     } finally {
       clearTimeout(timer);
       waiting = undefined;
@@ -261,7 +306,7 @@ if (accountLinkEnabled && /Android/i.test(navigator.userAgent)) {
   $('account-cancel').onclick = () => {
     waiting?.abort();
     clearRequest();
-    status(t('account.cancelled'));
+    status(t('account.cancelled'), 'account.cancelled');
     $('account-begin').focus();
   };
 }
