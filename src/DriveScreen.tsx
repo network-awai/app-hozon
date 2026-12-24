@@ -22,7 +22,7 @@ export const STATE_COPY: Record<ScreenState, { title: string; detail: string }> 
 export function DriveScreen(props: DriveScreenProps) {
   useEffect(() => bind_native(document.documentElement), []);
   if (props.forcedState) return <DriveStateView state={props.forcedState} />;
-  return <DriveApp engine={props.engine} initialOpen={props.initialOpen} />;
+  return <DriveApp engine={props.engine} initialOpen={props.initialOpen} initialOpenError={props.initialOpenError} />;
 }
 
 export function DriveStateView({ state }: { state: ScreenState }) {

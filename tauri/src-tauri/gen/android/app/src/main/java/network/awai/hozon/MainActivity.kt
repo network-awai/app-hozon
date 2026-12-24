@@ -52,7 +52,14 @@ class MainActivity: TauriActivity(){
  // Restart the page so the Drive screen opens that object (AwaiShellPlugin.pendingOpen).
  override fun onNewIntent(intent:Intent){
   super.onNewIntent(intent)
-  if(AwaiShellPlugin.refOf(intent)!=null){setIntent(intent);recreate();return}
+  if(!PackageHandover.legacy()&&AwaiShellPlugin.isOpenObjectIntent(intent)){
+   if(AwaiShellPlugin.refOf(intent)==null){
+    Log.w(TAG,"open object rejected: "+network.awai.shell.AwaiOpenObject.ERROR_MALFORMED_OBJECT_REF)
+   }
+   setIntent(intent)
+   recreate()
+   return
+  }
   if(!PackageHandover.legacy()&&DriveInboundImport.isInboundIntent(intent)){
    setIntent(intent)
    handleInboundIntent(intent)

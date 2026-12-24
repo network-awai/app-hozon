@@ -64,5 +64,6 @@ export async function createMcpAwaiHost(appId: string): Promise<AwaiHost> {
     initialize: async () => {},
     async openObject() { return "unsupported"; },
     async pendingOpen() { return null; },
+    async pendingOpenResult() { return { status: "none" as const }; },
   };
 }

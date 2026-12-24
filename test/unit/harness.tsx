@@ -1,12 +1,14 @@
 // Renders an app on the real on-device engine and @osdk/client with the
 // repo's synthetic fixture loaded through the OSDK actions.
 // Shared verbatim by app-hozon, app-fairu and app-shashin.
+import type { Client } from "@osdk/client";
 import { OsdkProvider } from "@osdk/react";
 import { render } from "@testing-library/react";
 import type { ComponentType } from "react";
 import metadata from "../../osdk/ontology-metadata.json";
 import type { AwaiAppName, AwaiHost, ObjectRef } from "../../src/osdk/awaiHost";
 import { LocalOntologyEngine, type OntologyMetadataJson, type RecordStore } from "../../src/osdk/localOntologyEngine";
+import type { OpenObjectError } from "../../src/osdk/openObject";
 import { loadSample } from "../../src/osdk/sample";
 import type { RootProps } from "../../src/osdk/startApp";
 import { AppProvider } from "../../src/ui/kit";
@@ -34,12 +36,19 @@ export interface Harness {
 
 export async function renderApp(
   Root: ComponentType<RootProps>,
-  options: { sample?: boolean; initialOpen?: ObjectRef | null; reasons?: ReadonlyArray<readonly [RegExp, string]> } = {},
+  options: {
+    sample?: boolean;
+    initialOpen?: ObjectRef | null;
+    initialOpenError?: OpenObjectError | null;
+    setup?: (client: Client) => Promise<void> | void;
+    reasons?: ReadonlyArray<readonly [RegExp, string]>;
+  } = {},
 ): Promise<Harness> {
   const engine = new LocalOntologyEngine({ metadata: metadata as unknown as OntologyMetadataJson, store: memoryStore() });
   await engine.load();
   const client = engine.createClient();
   if (options.sample !== false) await loadSample(client);
+  if (options.setup) await options.setup(client);
   engine.events.length = 0;
   const opened: Harness["opened"] = [];
   const host = {
@@ -55,7 +64,7 @@ export async function renderApp(
   render(
     <OsdkProvider client={client}>
       <AppProvider host={host} reasons={options.reasons}>
-        <Root engine={engine} initialOpen={options.initialOpen ?? null} />
+        <Root engine={engine} initialOpen={options.initialOpen ?? null} initialOpenError={options.initialOpenError} />
       </AppProvider>
     </OsdkProvider>,
   );
