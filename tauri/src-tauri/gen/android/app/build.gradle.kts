@@ -35,6 +35,10 @@ android {
         buildConfigField("String", "PACKAGE_ROLE", "\"$packageRole\"")
         buildConfigField("String", "HANDOVER_PREDECESSOR", "\"$predecessorId\"")
         buildConfigField("String", "HANDOVER_SUCCESSOR", "\"$successorId\"")
+        // The server of the sync (docs/drive-sync.md). Empty, the default: the sync is not offered.
+        val volumeOrigin = System.getenv("AWAI_DRIVE_VOLUME_ORIGIN") ?: ""
+        require(volumeOrigin.isEmpty() || Regex("https://[a-z0-9.-]+").matches(volumeOrigin)) { "AWAI_DRIVE_VOLUME_ORIGIN must be an https origin" }
+        buildConfigField("String", "VOLUME_ORIGIN", "\"$volumeOrigin\"")
         minSdk = 26
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

@@ -22,3 +22,7 @@
 
 # src-tauri/src/host.rs finds these methods by name.
 -keep class network.awai.hozon.DriveHostNative { native <methods>; }
+# src-tauri/src/sync.rs finds these by name.
+-keep class network.awai.hozon.DriveSyncNative { native <methods>; }
+-keep interface network.awai.hozon.DriveSync$Bridge { *; }
+-keepclassmembers class * implements network.awai.hozon.DriveSync$Bridge { byte[] host(...); byte[] http(...); boolean allowed(); }

@@ -2,7 +2,7 @@
 //! nothing in the request can.
 use crate::canon::{err, Error, Result};
 use crate::control::Outcome;
-use crate::service::{ClosureBody, Service};
+use crate::service::{ClosureBody, Service, Signed};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
@@ -19,7 +19,15 @@ pub struct Caller<'a> {
 
 /// Never fails: every refusal is an answer with `code` and `reason`.
 pub fn handle(service: &mut Service, caller: &Caller, request: &str, bytes: &[u8]) -> (String, Vec<u8>) {
-    let (mut answer, out) = match run(service, caller, request, bytes) {
+    reply(run(service, caller, request, bytes))
+}
+/// The requests of the Drive app's own sync. It sees every namespace, as ciphertext, so the transport
+/// must hand a request here only when the caller is the Drive app itself.
+pub fn handle_sync(service: &mut Service, quota: u64, request: &str, bytes: &[u8]) -> (String, Vec<u8>) {
+    reply(run_sync(service, quota, request, bytes))
+}
+fn reply(done: Result<(Value, Vec<u8>)>) -> (String, Vec<u8>) {
+    let (mut answer, out) = match done {
         Ok(done) => done,
         Err(Error { code, reason }) => (json!({ "code": code, "reason": reason }), vec![]),
     };
@@ -63,6 +71,26 @@ fn run(s: &mut Service, caller: &Caller, request: &str, bytes: &[u8]) -> Result<
             }
             "forget" => outcome(s.forget(&client, text("requestId")?, &cids(&r["cids"])?)?),
             "commit-status" => outcome(s.commit_status(&client, text("requestId")?)?),
+            _ => return err("version-unsupported", "unknown operation"),
+        },
+        vec![],
+    ))
+}
+fn run_sync(s: &mut Service, quota: u64, request: &str, bytes: &[u8]) -> Result<(Value, Vec<u8>)> {
+    let Ok(r) = serde_json::from_str::<Value>(request) else { return err("unauthorized", "malformed request") };
+    if r["v"] != json!(VERSION) {
+        return err("version-unsupported", format!("this host speaks version {VERSION}"));
+    }
+    let text = |k: &str| r[k].as_str().ok_or(Error { code: "unauthorized", reason: "malformed request".into() });
+    Ok((
+        match r["op"].as_str().unwrap_or_default() {
+            "spaces" => json!({ "spaces": s.spaces()?.into_iter().map(|(id, app, signed)| json!({ "id": id, "app": app, "signed": signed })).collect::<Vec<_>>() }),
+            "get" => return Ok((json!({}), s.get(text("space")?, text("cid")?)?)),
+            "adopt-block" => outcome(s.adopt_block(text("space")?, text("app")?, quota, text("requestId")?, text("cid")?, bytes)?),
+            "adopt" => {
+                let Ok(signed) = serde_json::from_value::<Signed>(r["signed"].clone()) else { return err("unauthorized", "malformed request") };
+                outcome(s.adopt(text("space")?, text("app")?, text("requestId")?, &signed, r["replace"] == json!(true))?)
+            }
             _ => return err("version-unsupported", "unknown operation"),
         },
         vec![],

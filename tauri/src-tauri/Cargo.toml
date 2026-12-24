@@ -17,7 +17,10 @@ sha2 = "0.10"
 unicode-normalization = "0.1"
 libc = "0.2"
 [target.'cfg(target_os = "android")'.dependencies]
-awai-disk-host = { path = "../vendor/awai-disk-host" }
+awai-app-store = { path = "../vendor/awai-fs/app-store" }
+awai-disk-host = { path = "../vendor/awai-fs/disk-host" }
+awai-volume-sync = { path = "../vendor/awai-fs/sync" }
+zeroize = "1"
 jni = "0.21.1"
 [features]
 custom-protocol = ["tauri/custom-protocol"]

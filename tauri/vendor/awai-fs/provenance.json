@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/network-awai/awai-fs",
+  "path": "rust",
+  "revision": "60c7fb3c9cace7e2dec570fbacb2e4c439ac8330",
+  "files": {
+    "app-store/Cargo.toml": "e16bae8cb23b13086755ce84f3ebc6222ca421ba97c41d6f4b2d2488e34351b9",
+    "app-store/src/backup.rs": "b150058d30e6e9dc7dfe7684bb255c9e30baa7f08d7092bff5706c0f10091e43",
+    "app-store/src/graph.rs": "1c9ed5c9f4f82f5e570c034baf2b31e595bb7b55d138931266d70a329acf56fc",
+    "app-store/src/key.rs": "a192a11f962fd66addbf567fb3dfc9d7a4f8fc82cb4d6fe34c064b6f88e870f4",
+    "app-store/src/lib.rs": "930a07cf97cb6b790f7b54fa4698d70fd00e86dc0197c995c82fe7664c7c4544",
+    "app-store/src/session.rs": "350a81176f867f5f94a33975f71cb8acb78e4fbd6150d25b9230a787e5ae470c",
+    "app-store/src/store.rs": "2cf284354174561ddad3780d6dd8e92cd98276d0a834b4e28ae390c16af4dfb9",
+    "app-store/src/wire.rs": "6f4e6bf651d5a5a915896c753a44aab87197febcf7491cf9551524d7fb00287e",
+    "disk-host/Cargo.toml": "15d594f2527bdd1ab4acfc42498eb8658c5c4873464e48d08e48ea99b651e0a9",
+    "disk-host/src/canon.rs": "7377287c69c0966b51df707f48c08e9d3d6d2ca5469181b96ecd22e9d6eecb27",
+    "disk-host/src/control.rs": "342a66d252767061987ebe415ffd98cb1fc1a254d18e1ad75c5a9344be2359c9",
+    "disk-host/src/durable.rs": "d582ebbb1db32ecc6410a5728e24007fa2f44bc09ce9fb835c57be60d91db329",
+    "disk-host/src/ipc.rs": "3b424ca5e05503cd16029eb36184a6e685399be515fb50a4c3e8654725751ffa",
+    "disk-host/src/lib.rs": "ee0555da09724d115e88b00dd747b5f62d4d10a41a2c44121dd93a9cd1fcef24",
+    "disk-host/src/service.rs": "64f00f550f94e96002ea197110eea6232fbf47f3483f323a5c6e24c03d39bd7e",
+    "disk-host/src/volume.rs": "0838f0915b1b033af45319b220a07ab2d82277a2da1ab4fda4743d4ec5318f86",
+    "sync/Cargo.toml": "4ec1fcf6982ff9262dd4415aad6686b48044df20f3a1c25e37bfd6a46b659637",
+    "sync/src/account.rs": "54cba36376149a5d31dc2b3579fac3b0fd88055224a581789d22acbfda6c1361",
+    "sync/src/engine.rs": "4b8d0c06417bb8922a8e8180f6fa5c3a7836a31198dcc121b71bc61b425fedfb",
+    "sync/src/lib.rs": "af51156c198fa7bd064dcad76bba1ef4369cd86933132c5be8a891db5496aa82",
+    "sync/src/remote.rs": "2d33953652cfdcfd09e8f50cb0f16b1b1b7701d2ac1003e11c66d43b0eac88fc",
+    "sync/src/state.rs": "897c2cd064c27e99e60721bba83c032e445a31ad756c55c0892158afc993ae2f"
+  }
+}

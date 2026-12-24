@@ -23,6 +23,8 @@ import java.util.concurrent.Executors
 @TauriPlugin
 class DrivePlugin(private val owner:Activity):Plugin(owner){
  private val worker=Executors.newSingleThreadExecutor()
+ /** A sync can take minutes, so it does not hold up the files. */
+ private val syncWorker=Executors.newCachedThreadPool()
  private val vault by lazy{DriveVault(owner)}
  private val account by lazy{DriveAccountLink(owner)}
  private val saf by lazy{DriveSafSession(owner)}
@@ -41,7 +43,7 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
  private fun sync(parent:String){val dir=local.resolve(parent);require(dir.isDirectory);val fd=android.system.Os.open(dir.path,android.system.OsConstants.O_RDONLY,0);try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}}
  private fun args(i:Invoke):JSONObject{val raw=i.getArgs().getString("payload");require(raw.toByteArray().size<=131072);return JSONObject(raw)}
  private fun code(e:Exception):String{android.util.Log.w("AwaiDrive",e.javaClass.simpleName+":"+e.stackTrace.take(10).joinToString(";"){it.className+"."+it.methodName+":"+it.lineNumber});if(e is FileAlreadyExistsException)return "file-exists";return e.message?.takeIf{it in setOf("invalid-name","invalid-path","storage-full","storage-unavailable","file-too-large","entry-limit","file-busy","source-size-changed","local-provider-required","unsynced-data","recovery-required","restore-mismatch","sync-size-limit","account-mismatch","account-device-key-missing","invalid-account-link","account-broker-unavailable","account-approval-denied","account-vault-mismatch","file-exists","cache-cancelled","cache-absent","permission-lost","persist-unsupported","invalid-saf-record","invalid-bytes","blob-absent","cache-corrupt","sha-mismatch","cache-limit","foreign-directory-refused")}?:"drive-operation-failed"}
- @Command fun execute(i:Invoke){try{val q=args(i);val op=q.getString("op");if(op=="cachePick"){startActivityForResult(i,Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),"cachePicked");return};if((op.startsWith("account")&&op!="accountProof")||op.startsWith("vault")||op.startsWith("cache")){worker.execute{try{val response=if(op.startsWith("account")) account.execute(q) else if(op.startsWith("vault")) vault.execute(q) else saf.execute(q);i.resolve(JSObject(response.toString()))}catch(e:Exception){i.reject(code(e))}};return};when(op){
+ @Command fun execute(i:Invoke){try{val q=args(i);val op=q.getString("op");if(op.startsWith("sync")){syncWorker.execute{try{i.resolve(JSObject(DriveSync(owner).execute(q).toString()))}catch(e:Exception){i.reject(code(e))}};return};if(op=="cachePick"){startActivityForResult(i,Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),"cachePicked");return};if((op.startsWith("account")&&op!="accountProof")||op.startsWith("vault")||op.startsWith("cache")){worker.execute{try{val response=if(op.startsWith("account")) account.execute(q) else if(op.startsWith("vault")) vault.execute(q) else saf.execute(q);i.resolve(JSObject(response.toString()))}catch(e:Exception){i.reject(code(e))}};return};when(op){
   "accountProof"->{
    val host="network.awai.home"
    if(owner.packageManager.checkSignatures(host,owner.packageName)!=android.content.pm.PackageManager.SIGNATURE_MATCH)

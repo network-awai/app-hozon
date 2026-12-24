@@ -108,7 +108,7 @@ host は次の順で判断し、**どれにも当てはまらなければ writer
 - volume: **Local-Meta のみ**（v1.0 §2・§3）。Portable-USB は Android では対象外。SAF の tree URI は `cache/` のみ（v1.0 §2）。
 - crash: OS がプロセスを殺す。再起動時に volume を open し直し、回復を通す。client は `busy` / transport failure を見て再試行する。
 
-**実装（2026-12-25、AWAI-4119）:** `DriveHostService`（`:host` プロセス）と `vendor/awai-disk-host`。上の設計との違いは次のとおり。
+**実装（2026-12-25、AWAI-4119）:** `DriveHostService`（`:host` プロセス）と `vendor/awai-fs/disk-host`。上の設計との違いは次のとおり。
 
 | 項目 | 実装 |
 |---|---|
@@ -116,7 +116,8 @@ host は次の順で判断し、**どれにも当てはまらなければ writer
 | client の識別 | package 名と署名証明書の digest。install ID は含めない（§6.1 との違い）。app を入れ直した後も、復旧キーがあれば自分の内容を開ける |
 | 許可する署名 | 自分と同じ署名だけ。許可集合の設定はない |
 | 容量 | 1 app 64 MiB。端末の空きが 128 MiB を切る書き込みは断る |
-| cache・退避・同期 | なし。Android ではまだ `status`、`head`、`members`、`get`、`put`、`set-closure`、`forget`、`commit-status` だけ |
+| cache・退避 | なし。Android では `status`、`head`、`members`、`get`、`put`、`set-closure`、`forget`、`commit-status` だけ |
+| 同期 | host の外、Drive の本体の process で動く（[drive-sync.md](drive-sync.md)）。host には Drive だけが使える `spaces`、`get`、`adopt-block`、`adopt` がある |
 | 監査記録 | 断った uid を logcat に出すだけで、保存はしない |
 
 ### 2.6 iOS
