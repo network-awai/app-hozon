@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="network.awai.storageprobe">
+    <uses-permission android:name="network.awai.drive.permission.HOST_IPC" />
+    <queries><package android:name="network.awai.hozon" /></queries>
+    <application android:label="Storage probe" android:allowBackup="false">
+        <activity android:name=".ProbeActivity" android:exported="true" />
+    </application>
+</manifest>

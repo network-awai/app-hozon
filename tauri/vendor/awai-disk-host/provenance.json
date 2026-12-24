@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/network-awai/awai-fs",
   "path": "rust/disk-host",
-  "revision": "75dc4aab24a653205382653610544c105cf8fdd2",
+  "revision": "5d1918caf8e950ad2261f116b7b379838f77a83f",
   "files": {
     "Cargo.toml": "15d594f2527bdd1ab4acfc42498eb8658c5c4873464e48d08e48ea99b651e0a9",
     "src/canon.rs": "7377287c69c0966b51df707f48c08e9d3d6d2ca5469181b96ecd22e9d6eecb27",

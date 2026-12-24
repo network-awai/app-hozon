@@ -20,7 +20,7 @@
       "id": "host-core",
       "tier": "pr",
       "install": [
-        "cargo fetch --locked --manifest-path tauri/src-tauri/Cargo.toml --target x86_64-linux-android"
+        "cargo fetch --locked --manifest-path tauri/src-tauri/Cargo.toml"
       ],
       "steps": [
         {
