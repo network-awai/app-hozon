@@ -22,6 +22,7 @@ See [encryption, custody and transport boundaries](docs/encrypted-sync.md).
 AWAI-4118's design set (design only, not implemented): [Drive host IPC](docs/drive-host-ipc.md),
 [Portable-USB custody](docs/portable-usb-custody.md), [P0 measurement plan](docs/p0-measurement-plan.md),
 [child-issue proposal](docs/awai-4118-child-issues.md).
+Who decides about saving, evicting and deleting: [responsibility boundary](docs/responsibility-boundary.md).
 
 The [WNFS migration](docs/scalable-sync-design.md) adds a copy-only Android
 profile with a WNFS PrivateForest and multiple CARv1 packs. It preserves the
