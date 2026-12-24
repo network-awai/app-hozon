@@ -3,7 +3,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 /** Test-only minimal android.net.Uri shadow for JVM boundary testing. */
-public final class Uri {
+public final class Uri implements android.os.Parcelable {
  private final String raw,scheme,authority,encodedPath;
  private final List<String> pathSegments;
 

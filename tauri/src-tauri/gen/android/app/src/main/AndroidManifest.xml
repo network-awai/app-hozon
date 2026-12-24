@@ -35,6 +35,23 @@
                 <action android:name="network.awai.intent.action.OPEN_OBJECT" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- Inbound share/open into local Hozon storage (AWAI-4516 S1).
+                 Runtime allowlist restricts all imports to local content providers. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="*/*" />
+            </intent-filter>
         </activity>
 
         <provider

@@ -4,4 +4,6 @@ import java.io.File;
 public abstract class Context {
  public abstract File getNoBackupFilesDir();
  public abstract ContentResolver getContentResolver();
+ public File getFilesDir(){throw new UnsupportedOperationException();}
+ public String getPackageName(){return "network.awai.hozon";}
 }
