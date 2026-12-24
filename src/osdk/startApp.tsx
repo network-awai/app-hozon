@@ -10,17 +10,19 @@ import metadata from "../../osdk/ontology-metadata.json";
 import { AppProvider } from "../ui/kit";
 import { createAwaiHost, type AwaiHost, type ObjectRef } from "./awaiHost";
 import { LocalOntologyEngine, type OntologyMetadataJson } from "./localOntologyEngine";
+import { parsePendingOpenPayload, type OpenObjectError } from "./openObject";
 
 export interface RootProps {
   readonly engine: LocalOntologyEngine;
   readonly initialOpen: ObjectRef | null;
+  readonly initialOpenError?: OpenObjectError | null;
   readonly host?: import("./awaiHost").AwaiHost;
   readonly reasons?: ReadonlyArray<readonly [RegExp, string]>;
 }
 
 function BoundRoot({ Root, ...props }: RootProps & { Root: ComponentType<RootProps> }) {
   useEffect(() => bind_native(document.documentElement), []);
-  return <OsdkThemeProvider defaultTheme="system"><OsdkProvider client={props.engine.createClient()}><AppProvider host={props.host ?? null} reasons={props.reasons}><Root engine={props.engine} initialOpen={props.initialOpen} /></AppProvider></OsdkProvider></OsdkThemeProvider>;
+  return <OsdkThemeProvider defaultTheme="system"><OsdkProvider client={props.engine.createClient()}><AppProvider host={props.host ?? null} reasons={props.reasons}><Root engine={props.engine} initialOpen={props.initialOpen} initialOpenError={props.initialOpenError} /></AppProvider></OsdkProvider></OsdkThemeProvider>;
 }
 
 export async function startApp(appId: string, Root: ComponentType<RootProps>, reasons: ReadonlyArray<readonly [RegExp, string]> = [], options: { host?: AwaiHost } = {}) {
@@ -36,10 +38,14 @@ export async function startApp(appId: string, Root: ComponentType<RootProps>, re
   }
   const engine = new LocalOntologyEngine({ metadata: metadata as unknown as OntologyMetadataJson, store: host.shell });
   await engine.load();
-  const initialOpen = await host.pendingOpen();
+  const pending = host.pendingOpenResult
+    ? await host.pendingOpenResult()
+    : parsePendingOpenPayload(await host.pendingOpen());
+  const initialOpen = pending.status === "ref" ? pending.ref : null;
+  const initialOpenError = pending.status === "error" ? pending.error : null;
   createRoot(el).render(
     <StrictMode>
-      <BoundRoot engine={engine} initialOpen={initialOpen} host={host} reasons={reasons} Root={Root} />
+      <BoundRoot engine={engine} initialOpen={initialOpen} initialOpenError={initialOpenError} host={host} reasons={reasons} Root={Root} />
     </StrictMode>,
   );
 }

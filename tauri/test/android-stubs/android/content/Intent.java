@@ -13,6 +13,7 @@ public final class Intent {
  public static final int FLAG_GRANT_WRITE_URI_PERMISSION=1<<1;
  public static final int FLAG_GRANT_PERSISTABLE_URI_PERMISSION=1<<6;
  public static final int FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY=0x00100000;
+ public static final int FLAG_ACTIVITY_NEW_TASK=0x10000000;
 
  private String action;
  private Uri data;
@@ -35,6 +36,11 @@ public final class Intent {
  public Intent setClipData(ClipData clipData){this.clipData=clipData;return this;}
  public Intent setThrowOnExtra(boolean value){this.throwOnExtra=value;return this;}
  public Intent putExtra(String name,Object value){extras.put(name,value);return this;}
+ public String getStringExtra(String name){
+  if(throwOnExtra)throw new RuntimeException("corrupt-extra");
+  Object v=extras.get(name);
+  return v instanceof String?(String)v:null;
+ }
  public Intent putParcelableArrayListExtra(String name,ArrayList<? extends Parcelable> value){extras.put(name,value);return this;}
 
  @SuppressWarnings("unchecked")

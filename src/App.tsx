@@ -2,7 +2,8 @@
 // recent files and search, My Drive and shared drives, shared with me,
 // starred, trash, file details with versions and comments, and devices.
 import { useObservableClient, useOsdkClient } from "@osdk/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { resolveOpenObject, type OpenObjectError } from "./osdk/openObject";
 import { loadSample } from "./osdk/sample";
 import type { RootProps } from "./osdk/startApp";
 import { DevicesScreen } from "./screens/devices";
@@ -32,14 +33,19 @@ export const HOZON_REASONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/contentSha256 must be/, "ファイルの内容を確認できませんでした。"],
 ];
 
-export function App({ engine, initialOpen }: RootProps) {
+export function App({ engine, initialOpen, initialOpenError }: RootProps) {
   const [tab, setTab] = useState<TabKey>("home");
-  const stack = useStack<Nav>(
-    initialOpen?.objectType === "File"
-      ? [{ kind: "file", fileId: initialOpen.primaryKey }]
-      : initialOpen?.objectType === "Folder"
-        ? [{ kind: "folder", folderId: initialOpen.primaryKey }]
-        : [],
+  const [initialResolution] = useState(() => resolveOpenObject(engine, initialOpen, initialOpenError));
+  const stack = useStack<Nav>(initialResolution.status === "ok" ? [initialResolution.target] : []);
+  const [openError, setOpenError] = useState<OpenObjectError | null>(
+    initialResolution.status === "error" ? initialResolution.error : null,
+  );
+  const go = useCallback(
+    (nav: Nav) => {
+      setOpenError(null);
+      stack.push(nav);
+    },
+    [stack.push],
   );
   const [empty, setEmpty] = useState(engine.isEmpty());
   const client = useOsdkClient();
@@ -59,23 +65,30 @@ export function App({ engine, initialOpen }: RootProps) {
   const top = stack.top;
   let screen;
   if (top?.kind === "file") screen = <FileScreen key={top.fileId} fileId={top.fileId} onBack={stack.pop} />;
-  else if (top?.kind === "folder") screen = <FolderScreen key={top.folderId} folderId={top.folderId} go={stack.push} onBack={stack.pop} />;
-  else if (top?.kind === "space") screen = <SpaceScreen key={top.sharedSpaceId} sharedSpaceId={top.sharedSpaceId} go={stack.push} onBack={stack.pop} />;
-  else if (tab === "drive") screen = <MyDriveScreen go={stack.push} />;
-  else if (tab === "shared") screen = <SharedScreen go={stack.push} />;
-  else if (tab === "starred") screen = <StarredScreen go={stack.push} />;
+  else if (top?.kind === "folder") screen = <FolderScreen key={top.folderId} folderId={top.folderId} go={go} onBack={stack.pop} />;
+  else if (top?.kind === "space") screen = <SpaceScreen key={top.sharedSpaceId} sharedSpaceId={top.sharedSpaceId} go={go} onBack={stack.pop} />;
+  else if (tab === "drive") screen = <MyDriveScreen go={go} />;
+  else if (tab === "shared") screen = <SharedScreen go={go} />;
+  else if (tab === "starred") screen = <StarredScreen go={go} />;
   else if (tab === "trash") screen = <TrashScreen />;
   else if (tab === "devices") screen = <DevicesScreen onLoadSample={sample} empty={empty} />;
-  else screen = <HomeScreen go={stack.push} />;
+  else screen = <HomeScreen go={go} />;
 
   return (
     <div className="app">
+      {openError ? (
+        <div role="alert" className="banner banner--error open-object-error" data-open-object-error={openError.code}>
+          <span>{openError.message}</span>
+          <button type="button" className="small-button" onClick={() => setOpenError(null)}>閉じる</button>
+        </div>
+      ) : null}
       {screen}
       <BottomNav
         label="Awai Drive"
         tabs={TABS}
         current={tab}
         onSelect={(k) => {
+          setOpenError(null);
           stack.reset();
           setTab(k);
         }}

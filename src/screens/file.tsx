@@ -19,6 +19,7 @@ import {
 } from "@app/osdk";
 import { useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useEffect, useRef, useState } from "react";
+import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
 import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction, useOpenInApp } from "../ui/kit";
 import { ContentDialog, FolderPicker, OWNER, ShareDialog, fileIcon, useSealContent, type FileObj } from "./common";
@@ -27,6 +28,7 @@ import { PermissionList } from "./permissions";
 type Dialogs = "rename" | "move" | "share" | "trash" | "version" | null;
 
 export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => void }) {
+  const validKey = isValidPrimaryKey(fileId);
   const { object, isLoading } = useOsdkObject(File, fileId);
   const view = useAction(viewFile);
   const star = useAction(starFile);
@@ -40,16 +42,49 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
 
   // Opening a file is a view: it moves the file up in ホーム's recent list.
   useEffect(() => {
-    if (!object || viewed.current || object.lifecycleState !== "active") return;
+    if (!validKey || !object || viewed.current || object.lifecycleState !== "active") return;
     viewed.current = true;
     void view.run({ objectToModifyParameter: fileId, lastViewedAt: nowIso() });
-  }, [object, fileId, view]);
+  }, [validKey, object, fileId, view]);
 
+  if (!validKey) {
+    return (
+      <>
+        <AppBar title="ファイル" onBack={onBack} />
+        <main className="app-main">
+          <div role="alert" className="banner banner--error" data-open-object-error="malformed-file-id">
+            {openObjectMessage("malformed-file-id")}
+          </div>
+        </main>
+      </>
+    );
+  }
   if (!object) {
     return (
       <>
         <AppBar title="ファイル" onBack={onBack} />
-        <main className="app-main">{isLoading ? <Loading what="ファイル" /> : <Empty>ファイルが見つかりません。</Empty>}</main>
+        <main className="app-main">
+          {isLoading ? (
+            <Loading what="ファイル" />
+          ) : (
+            <div role="alert" className="banner banner--error" data-open-object-error="file-not-found">
+              {openObjectMessage("file-not-found")}
+            </div>
+          )}
+        </main>
+      </>
+    );
+  }
+  if (object.lifecycleState !== "active") {
+    const code = object.lifecycleState === "trashed" ? "file-trashed" : "file-not-found";
+    return (
+      <>
+        <AppBar title="ファイル" onBack={onBack} />
+        <main className="app-main">
+          <div role="alert" className="banner banner--error" data-open-object-error={code}>
+            {openObjectMessage(code)}
+          </div>
+        </main>
       </>
     );
   }

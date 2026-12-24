@@ -24,6 +24,7 @@ import {
 } from "@app/osdk";
 import { useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
+import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
 import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
 import { PermissionList } from "./permissions";
@@ -162,7 +163,8 @@ function UploadDialog({ folder, onClose }: { folder: FolderObj; onClose: () => v
 }
 
 export function FolderScreen({ folderId, go, onBack }: { folderId: string; go: (n: Nav) => void; onBack: () => void }) {
-  const { object: folder } = useOsdkObject(Folder, folderId);
+  const validKey = isValidPrimaryKey(folderId);
+  const { object: folder, isLoading } = useOsdkObject(Folder, folderId);
   const files = useFunctionObjects(filesInFolder, File, { params: { folderId }, dependsOn: [File] });
   const subs = useFunctionObjects(subfolders, Folder, { params: { folderId }, dependsOn: [Folder] });
   const [dialog, setDialog] = useState<"upload" | "folder" | "rename" | "share" | "trash" | null>(null);
@@ -170,7 +172,47 @@ export function FolderScreen({ folderId, go, onBack }: { folderId: string; go: (
   const rename = useAction(renameFolder);
   const trash = useAction(trashFolder);
   const share = useAction(shareFolder);
-  if (!folder) return <><AppBar title="フォルダ" onBack={onBack} /><main className="app-main"><Loading what="フォルダ" /></main></>;
+  if (!validKey) {
+    return (
+      <>
+        <AppBar title="フォルダ" onBack={onBack} />
+        <main className="app-main">
+          <div role="alert" className="banner banner--error" data-open-object-error="malformed-folder-id">
+            {openObjectMessage("malformed-folder-id")}
+          </div>
+        </main>
+      </>
+    );
+  }
+  if (!folder) {
+    return (
+      <>
+        <AppBar title="フォルダ" onBack={onBack} />
+        <main className="app-main">
+          {isLoading ? (
+            <Loading what="フォルダ" />
+          ) : (
+            <div role="alert" className="banner banner--error" data-open-object-error="folder-not-found">
+              {openObjectMessage("folder-not-found")}
+            </div>
+          )}
+        </main>
+      </>
+    );
+  }
+  if (folder.lifecycleState !== "active") {
+    const code = folder.lifecycleState === "trashed" ? "folder-trashed" : "folder-not-found";
+    return (
+      <>
+        <AppBar title="フォルダ" onBack={onBack} />
+        <main className="app-main">
+          <div role="alert" className="banner banner--error" data-open-object-error={code}>
+            {openObjectMessage(code)}
+          </div>
+        </main>
+      </>
+    );
+  }
   const f = folder as FolderObj;
   const mine = f.ownerPersonId === OWNER;
   return (

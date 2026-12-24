@@ -214,6 +214,11 @@ export class LocalOntologyEngine {
     return Object.values(this.runtime.exportRecords()).every((records) => records.length === 0);
   }
 
+  getObject(objectType: string, primaryKey: string): StoredRecord | undefined {
+    const record = this.runtime.getObject(objectType, primaryKey);
+    return record ? { ...record } : undefined;
+  }
+
   /** Receipts of every executed action (proposal-only audit trail; no secrets). */
   receipts() {
     return this.runtime.getReceipts();

@@ -5,6 +5,7 @@
 // path, URL or command argument. Shared verbatim by app-hozon, app-fairu and
 // app-shashin.
 import { createHost, type AwaiShellHost } from "../../vendor/awai-shell/host.js";
+import { createOpenObjectError, isValidObjectType, isValidPrimaryKey, parsePendingOpenPayload, type PendingOpenResult } from "./openObject";
 
 /** Awai apps this app may hand an object to, by Japanese name (package network.awai.<name>). */
 export const AWAI_APPS = {
@@ -22,12 +23,9 @@ export interface ObjectRef {
 
 export type OpenResult = "opened" | "not-installed" | "unsupported" | "refused";
 
-const OBJECT_TYPE = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
-const PRIMARY_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
-
 export function isObjectRef(value: unknown): value is ObjectRef {
   const v = value as Partial<ObjectRef> | null;
-  return typeof v?.objectType === "string" && OBJECT_TYPE.test(v.objectType) && typeof v.primaryKey === "string" && PRIMARY_KEY.test(v.primaryKey);
+  return isValidObjectType(v?.objectType) && isValidPrimaryKey(v?.primaryKey);
 }
 
 type NativeCore = { invoke(cmd: string, args?: Record<string, unknown>): Promise<unknown> };
@@ -40,11 +38,22 @@ export interface AwaiHost {
   openObject(app: AwaiAppName, ref: ObjectRef): Promise<OpenResult>;
   /** The object another app asked this app to show at launch, if any. */
   pendingOpen(): Promise<ObjectRef | null>;
+  /** Typed pending OPEN_OBJECT result preserving malformed/failure errors. */
+  pendingOpenResult?(): Promise<PendingOpenResult>;
 }
 
 export function createAwaiHost(appId: string, options: { storage?: Storage; native?: NativeCore } = {}): AwaiHost {
   const native = options.native ?? (globalThis as { __TAURI__?: { core?: NativeCore } }).__TAURI__?.core;
   const shell = createHost({ appId, storage: options.storage, native });
+  const pendingOpenResult = async (): Promise<PendingOpenResult> => {
+    if (!native) return { status: "none" };
+    try {
+      const value = await native.invoke("awai_pending_open");
+      return parsePendingOpenPayload(value);
+    } catch {
+      return { status: "error", error: createOpenObjectError("pending-open-failed") };
+    }
+  };
   return {
     shell,
     runtime: native ? "tauri-v3" : "web",
@@ -59,14 +68,10 @@ export function createAwaiHost(appId: string, options: { storage?: Storage; nati
         return "not-installed";
       }
     },
+    pendingOpenResult,
     async pendingOpen() {
-      if (!native) return null;
-      try {
-        const value = await native.invoke("awai_pending_open");
-        return isObjectRef(value) ? { objectType: value.objectType, primaryKey: value.primaryKey } : null;
-      } catch {
-        return null;
-      }
+      const result = await pendingOpenResult();
+      return result.status === "ref" ? result.ref : null;
     },
   };
 }
