@@ -18,4 +18,5 @@ public abstract class ContentResolver {
  public abstract void takePersistableUriPermission(Uri uri,int modeFlags);
  public abstract void releasePersistableUriPermission(Uri uri,int modeFlags);
  public abstract List<UriPermission> getPersistedUriPermissions();
+ public void notifyChange(Uri uri,android.database.ContentObserver observer){}
 }
