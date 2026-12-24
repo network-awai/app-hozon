@@ -45,6 +45,7 @@ android {
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
     sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-system-bars/android")
+    sourceSets.getByName("main").java.srcDir("../../../../vendor/awai-webview-privacy/android")
     buildTypes {
         getByName("debug") {
             if (System.getenv("AWAI_WNFS_QA") == "1") applicationIdSuffix = ".awai3401"
