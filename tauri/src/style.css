@@ -111,6 +111,10 @@ main details { margin-block-start: 1rem; color: var(--awai-muted); }
 }
 @media (hover: hover) { main #files button.awai-button:hover { background: var(--awai-container); } }
 
+.drive-language { margin-block: 1rem; padding: 1rem; border-radius: 1rem; background: var(--awai-surface); display: grid; gap: .5rem; }
+.drive-language h2 { font-size: 1.125rem; margin: 0; }
+.drive-language select { inline-size: 100%; max-inline-size: 16rem; min-block-size: 48px; padding-inline: .75rem; border: 1px solid var(--awai-border); border-radius: .75rem; background: var(--awai-background); color: var(--awai-text); font: inherit; }
+.drive-language select:focus-visible { outline: 3px solid var(--awai-primary); outline-offset: 2px; }
 .drive-account { margin-block: 1rem; overflow-wrap: anywhere; }
 .drive-account h2 { font-size: 1.125rem; margin: 0; }
 #account-request { margin-block-start: .75rem; }
