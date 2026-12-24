@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/network-awai/awai-fs",
   "path": "rust/disk-host",
-  "revision": "5d1918caf8e950ad2261f116b7b379838f77a83f",
+  "revision": "2053d21cd90b4a5658a753ed212e05c3ebb14ca6",
   "files": {
     "Cargo.toml": "15d594f2527bdd1ab4acfc42498eb8658c5c4873464e48d08e48ea99b651e0a9",
     "src/canon.rs": "7377287c69c0966b51df707f48c08e9d3d6d2ca5469181b96ecd22e9d6eecb27",
@@ -9,7 +9,7 @@
     "src/durable.rs": "d582ebbb1db32ecc6410a5728e24007fa2f44bc09ce9fb835c57be60d91db329",
     "src/ipc.rs": "791296b7548f48e8461974bf4a549d2a8b0e5bbb323233b515f41e3061180742",
     "src/lib.rs": "20f4b5ed5012fbe75df4a4bdf21d0ffc1c297ce5ec1801c27ef3fa8197252c60",
-    "src/service.rs": "aa0c74262401069952b3b28bc665a414e2d436c763b0ba66f471c7e3bfad95ea",
+    "src/service.rs": "d4d82a9268f86fb84354488d75264c74e6fcfe1839c98228d047496cc24764bc",
     "src/volume.rs": "46091d26caa4c2a8358e55098fdee557e3705dadd5cd2952740ea17cd40f3529"
   }
 }

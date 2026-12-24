@@ -56,9 +56,9 @@ public final class ProbeActivity extends Activity {
         put(out, "version", ask("{\"v\":99,\"op\":\"head\"}", null).optString("code"));
         byte[] block = new byte[200_000];
         for (int i = 0; i < block.length; i++) block[i] = (byte) (i * 31);
-        String own = hex(MessageDigest.getInstance("SHA-256").digest(block));
-        put(out, "put", ask("{\"v\":1,\"op\":\"put\",\"requestId\":\"" + own.substring(0, 32) + "\",\"cid\":\"" + own + "\"}", block).optString("state"));
-        put(out, "tooLarge", ask("{\"v\":1,\"op\":\"put\",\"requestId\":\"" + own.substring(32) + "\",\"cid\":\"" + own + "\"}", new byte[262_145]).optString("code"));
+        String digest = hex(MessageDigest.getInstance("SHA-256").digest(block)), own = "01551220" + digest;
+        put(out, "put", ask("{\"v\":1,\"op\":\"put\",\"requestId\":\"" + digest.substring(0, 32) + "\",\"cid\":\"" + own + "\"}", block).toString());
+        put(out, "tooLarge", ask("{\"v\":1,\"op\":\"put\",\"requestId\":\"" + digest.substring(32) + "\",\"cid\":\"" + own + "\"}", new byte[262_145]).optString("code"));
         ask("{\"v\":1,\"op\":\"get\",\"cid\":\"" + own + "\"}", null);
         put(out, "own", java.util.Arrays.equals(bytes, block) ? "readable" : "different");
     }

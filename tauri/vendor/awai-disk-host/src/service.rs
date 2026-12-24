@@ -180,8 +180,15 @@ impl Service {
         }
         self.volume.read(cid)
     }
-    pub fn head(&self, client: &str) -> Result<Option<Head>> {
+    /// `None` means that this namespace has no closure. A volume that cannot be read says so instead:
+    /// an app would take an empty answer for "nothing was ever saved here".
+    pub fn head(&mut self, client: &str) -> Result<Option<Head>> {
         self.control.client(client)?;
+        match self.volume.status()? {
+            (State::Stopped, reason) => return err("stopped", reason),
+            (State::Absent, reason) => return err("volume-absent", reason),
+            _ => {}
+        }
         Ok(self.volume.closure(client).map(|c| Head { root: c.root.clone(), epoch: c.epoch, cids: self.volume.closure_cids(client) }))
     }
     pub fn members(&self, client: &str) -> Result<Vec<String>> {
