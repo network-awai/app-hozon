@@ -96,9 +96,14 @@ final class DriveSync {
                 JSONObject made = text.isEmpty() ? native_("newKey", "", null) : native_("readKey", text, null);
                 if (made.has("problem")) return withState(made);
                 byte[] key = unhex(made.getString("key"));
-                JSONObject bound = native_("signIn", "", key);
-                if (bound.has("problem")) return withState(bound);
-                keep(key);
+                try {
+                    // native_ wipes the array that it gets, and this one is still needed.
+                    JSONObject bound = native_("signIn", "", key.clone());
+                    if (bound.has("problem")) return withState(bound);
+                    keep(key);
+                } finally {
+                    Arrays.fill(key, (byte) 0);
+                }
             }
             write(consent, "v1".getBytes(StandardCharsets.UTF_8));
         } finally {
