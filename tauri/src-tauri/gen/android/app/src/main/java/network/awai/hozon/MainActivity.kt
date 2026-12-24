@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.max
 import network.awai.systembars.SystemBars
+import network.awai.webview.FormServiceOff
 class MainActivity: TauriActivity(){
  companion object {
   private const val TAG = "AwaiDrive"
@@ -22,6 +23,8 @@ class MainActivity: TauriActivity(){
   // Move the data of the retired application ID network.awai.drive once, before the
   // WebView or any vault operation starts (codex:awai-app-android-pkg-wamei).
   PackageHandover.importOnce(this)
+  // WebView must not ask Google's form service about the page (AWAI-4687).
+  FormServiceOff.apply()
   super.onCreate(savedInstanceState)
   if(PackageHandover.legacy()&&pointToSuccessor())return
   val content=findViewById<android.view.View>(android.R.id.content)

@@ -6,7 +6,7 @@
   "app": {
     "appId": "network.awai.drive",
     "title": "Awai Drive",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Awai Drive keeps files, folders, permissions, revisions, comments, devices, and sync records on this device. Writes require operation-specific consent."
   },
   "screen": {

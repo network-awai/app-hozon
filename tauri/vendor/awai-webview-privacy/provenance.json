@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/network-awai/awai-os",
+  "revision": "09cbf7600d1bb454f7364d07411c9b6fd30901d4",
+  "pullRequest": "https://github.com/network-awai/awai-os/pull/1469",
+  "source": "packages/awai-webview-privacy/android",
+  "sourceFiles": {
+    "network/awai/webview/FormServiceOff.java": "c792b4e6b2f2fe78269f96629d8919306e103aecafd72e3b25e4392854334a73"
+  }
+}

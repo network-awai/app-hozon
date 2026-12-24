@@ -10,3 +10,4 @@ src-tauri/gen/android/app/src/debug/
 generated/wnfs-core.js
 src-tauri/target/
 .agent-output/
+release-apk/
