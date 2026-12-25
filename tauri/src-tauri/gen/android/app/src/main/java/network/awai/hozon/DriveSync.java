@@ -76,6 +76,8 @@ final class DriveSync {
             context.getSystemService(JobScheduler.class).cancel(JOB);
             return withState(new JSONObject());
         }
+        // The state of the storage on this device has nothing to do with a server.
+        if (op.equals("syncHost")) return hostState();
         if (origin().isEmpty()) return new JSONObject().put("available", false);
         switch (op) {
             case "syncStatus": return status();
@@ -84,6 +86,27 @@ final class DriveSync {
             case "syncRun": return run();
             case "syncLoad": return afterwards(ask("load", q.getString("id")));
             default: throw new IOException("unsupported-operation");
+        }
+    }
+
+    /** What the storage host says about its volume (drive-host-ipc.md §4.6). `none`: no app keeps anything here yet. */
+    private JSONObject hostState() throws Exception {
+        File root = new File(context.getNoBackupFilesDir(), "drive-host-v1");
+        if (!root.isDirectory()) return new JSONObject().put("state", "none");
+        Link link = new Link();
+        try {
+            ByteBuffer framed = ByteBuffer.wrap(link.host("{\"v\":1,\"op\":\"volume-state\"}", new byte[0]));
+            byte[] json = new byte[framed.getInt()];
+            framed.get(json);
+            JSONObject said = new JSONObject(new String(json, StandardCharsets.UTF_8));
+            if (!said.has("state")) return new JSONObject().put("state", "unknown").put("reason", said.optString("code"));
+            // At its floor the host refuses to write, while the volume itself is well.
+            if (said.getString("state").equals("ok") && root.getUsableSpace() < said.getLong("floor")) said.put("state", "no-space");
+            return said;
+        } catch (IOException e) {
+            return new JSONObject().put("state", "unknown").put("reason", String.valueOf(e.getMessage()));
+        } finally {
+            link.close();
         }
     }
 

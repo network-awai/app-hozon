@@ -325,6 +325,10 @@ Response {
 | `read-only` → `ok` | 再 probe が A に戻った（**自動で戻さない。再 probe の結果で判断する**） |
 | `stopped` → `ok` | 人が原因を除いた後の再 open（**自動で戻さない**） |
 
+**画面（2026-12-25）:** 「端末と同期」に、アプリのデータの保存先の状態を出す（`src/screens/storageState.tsx`）。5 つの `state` と `no-space` に
+別々の文を使う。`no-space` は volume の `state` ではなく、空き容量が下限（128 MiB）を切ったときの表示である。`stopped` では読むことを案内せず、
+`inspect` のための記録だけを見せる。どの状態でも、端末や保存先の全体の巻き戻しは検出できないと書く。Drive 自身だけが `volume-state` で聞ける。
+
 - `profile` は `local-meta` / `portable-usb`、`grade` は `A` / `B` / `C`。
 - **`volume-absent` と `degraded-pack-absent` は別の状態**である。前者は読む対象が無い（Local-Meta の volume 未接続、Portable の媒体不在）、後者は Local-Meta の `optional` の pack device だけが無く、内蔵 meta は読める。`get-volume-status` は必ずこの 2 つを区別して返す。
 - **error code と `state` は別**である。`state` は `get-volume-status` が返す現在の状態、error code は操作の拒否理由。`read-only` / `stopped` / `volume-absent` は両方に現れるが、意味は上の表のとおり。

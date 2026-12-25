@@ -7,6 +7,7 @@ import { sha256Hex } from "../../osdk/sha256.mts";
 import { useDriveKeep } from "../osdk/driveKeep";
 import { AppBar, Button, Confirm, Empty, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
 import { AccountSync } from "./accountSync";
+import { StorageState } from "./storageState";
 
 const PLATFORM_LABEL: Readonly<Record<string, string>> = { android: "Android", macos: "Mac", ios: "iPhone", web: "ブラウザ" };
 
@@ -33,6 +34,7 @@ export function DevicesScreen({ onLoadSample, empty }: { onLoadSample: () => Pro
     <>
       <AppBar title="端末と同期" />
       <main className="app-main section-stack">
+        <StorageState />
         <AccountSync />
         <section aria-labelledby="h-sync" className="banner">
           <h2 id="h-sync" className="section-title">同期と保管庫</h2>

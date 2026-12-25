@@ -20,9 +20,15 @@
       "id": "host-core",
       "tier": "pr",
       "install": [
-        "cargo fetch --locked --manifest-path tauri/src-tauri/Cargo.toml"
+        "cargo fetch --locked --manifest-path tauri/src-tauri/Cargo.toml",
+        "cargo fetch --locked --manifest-path tauri/test/host-state/Cargo.toml"
       ],
       "steps": [
+        {
+          "id": "host-state",
+          "run": "cargo test --locked --offline --manifest-path tauri/test/host-state/Cargo.toml",
+          "timeoutSec": 600
+        },
         {
           "id": "vendored-files",
           "run": "node --test tauri/test/vendored-crates.test.mts tauri/test/form-service-off.test.mts"
