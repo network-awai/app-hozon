@@ -44,7 +44,10 @@ public final class DriveHostService extends Service {
                 if (request == null || request.length() > MAX_REQUEST) return refusal("too-large", "the request is too large");
                 byte[] block = in == null ? new byte[0] : read(in);
                 if (block == null) return refusal("too-large", "a block has at most 262144 bytes");
-                return answer(DriveHostNative.call(root().getPath(), app, signer(app), request, block));
+                byte[] done = DriveHostNative.call(root().getPath(), app, signer(app), request, block);
+                // The app has its answer from this device alone. Sending comes later, in another process.
+                if (!app.equals(getPackageName()) && request.contains("\"set-closure\"")) DriveSync.soon(DriveHostService.this);
+                return answer(done);
             } catch (Exception e) {
                 Log.w(TAG, "request failed: " + e.getClass().getSimpleName());
                 return refusal("internal-error", "the storage host failed");

@@ -1,5 +1,5 @@
 //! JNI side of DriveHostService: one volume behind one lock, in the :host process.
-use awai_disk_host::{handle, Caller, Options, Service};
+use awai_disk_host::{handle, handle_sync, Caller, Options, Service};
 use jni::objects::{JByteArray, JClass, JString};
 use jni::sys::jbyteArray;
 use jni::JNIEnv;
@@ -9,6 +9,8 @@ use std::sync::{Mutex, PoisonError};
 /// What one app may keep here, and what always stays free on the device.
 const QUOTA: u64 = 64 << 20;
 const FLOOR: u64 = 128 << 20;
+/// The operating system names the caller, so no other app can be this one.
+const DRIVE: &str = "network.awai.hozon";
 static HOST: Mutex<Option<Service>> = Mutex::new(None);
 
 fn call(root: &str, app: &str, signer: &str, request: &str, bytes: &[u8]) -> (String, Vec<u8>) {
@@ -20,6 +22,8 @@ fn call(root: &str, app: &str, signer: &str, request: &str, bytes: &[u8]) -> (St
         }
     }
     match host.as_mut() {
+        // The Drive app itself keeps nothing here: it is the sync, and only it sees every namespace.
+        Some(service) if app == DRIVE => handle_sync(service, QUOTA, request, bytes),
         Some(service) => handle(service, &Caller { app, signer, quota: QUOTA }, request, bytes),
         None => (String::new(), vec![]),
     }

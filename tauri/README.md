@@ -21,7 +21,9 @@ See [encryption, custody and transport boundaries](docs/encrypted-sync.md).
 
 On Android, `DriveHostService` keeps the data of other Awai apps in one volume (AWAI-4119). Each app
 gets its own namespace of 64 MiB and hands over ciphertext only. The host itself is
-`vendor/awai-disk-host`, a pinned copy of `rust/disk-host` in network-awai/awai-fs; change it there.
+`vendor/awai-fs/disk-host`, a pinned copy of `rust/disk-host` in network-awai/awai-fs; change it there.
+With consent, Drive can keep a sealed copy of that data on Yataverse: [sync of app data](docs/drive-sync.md).
+Released builds do not offer it yet.
 What is built and what is not: [Drive host IPC §2.5](docs/drive-host-ipc.md).
 
 AWAI-4118's design set (design only, apart from that service): [Drive host IPC](docs/drive-host-ipc.md),

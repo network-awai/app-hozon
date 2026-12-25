@@ -49,6 +49,14 @@ pub struct ClosureBody {
 pub fn closure_signing_text(app: &str, root: &str, epoch: u64, digest: &str, content: &str) -> String {
     canonical(&json!({ "v": 1, "app": app, "root": root, "epoch": epoch, "digest": digest, "content": content }))
 }
+/// A closure with the lists it was signed over: what a copy needs to be accepted somewhere else.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Signed {
+    pub body: ClosureBody,
+    pub cids: BTreeSet<String>,
+    pub content: BTreeSet<String>,
+}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Head {
     pub root: String,
@@ -136,6 +144,9 @@ impl Service {
     }
 
     pub fn put(&mut self, client: &str, request: &str, cid: &str, bytes: &[u8]) -> Result<Outcome> {
+        self.put_within(client, request, cid, bytes, true)
+    }
+    fn put_within(&mut self, client: &str, request: &str, cid: &str, bytes: &[u8], count: bool) -> Result<Outcome> {
         if !is_cid(cid) {
             return err("cid-mismatch", "malformed put");
         }
@@ -153,12 +164,12 @@ impl Service {
             }
             if owner.is_none() {
                 let (need, quota) = (s.used(client)? + bytes.len() as u64, s.control.client(client)?.quota);
-                if need > quota {
+                if count && need > quota {
                     return err("quota-exceeded", format!("needs {need} of {quota} bytes"));
                 }
                 s.assert_floor(bytes.len() as u64)?;
             }
-            let plan = Plan { add: vec![(cid.into(), bytes.len() as u64)], remove: vec![] };
+            let plan = Plan { add: vec![(cid.into(), bytes.len() as u64)], ..Plan::default() };
             s.control.plan(client, request, &plan)?;
             Ok((s.volume.put(cid, bytes, bind)?, plan))
         })
@@ -202,6 +213,10 @@ impl Service {
 
     /// Makes `cids` the closure of the caller's namespace. An epoch that is not newer is refused.
     pub fn set_closure(&mut self, client: &str, request: &str, app: &str, body: &ClosureBody, cids: &BTreeSet<String>, content: &BTreeSet<String>) -> Result<Outcome> {
+        self.set_closure_over(client, request, app, body, cids, content, false)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn set_closure_over(&mut self, client: &str, request: &str, app: &str, body: &ClosureBody, cids: &BTreeSet<String>, content: &BTreeSet<String>, replace: bool) -> Result<Outcome> {
         let payload = serde_json::to_string(body)?;
         self.once(client, request, "set-closure", payload, |s, bind| {
             if cids.len() + content.len() > MAX_CLOSURE_CIDS {
@@ -216,11 +231,12 @@ impl Service {
                 return err("closure-digest-mismatch", "the closure list does not match its digest or lacks the root");
             }
             let current = s.volume.closure(client).map_or(0, |c| c.epoch);
-            if body.epoch <= current {
+            if body.epoch <= current && !replace {
                 return err("closure-stale", format!("the current epoch is {current}"));
             }
             let old = s.volume.closure_cids(client);
-            let mut plan = Plan::default();
+            let signed = Signed { body: body.clone(), cids: cids.clone(), content: content.clone() };
+            let mut plan = Plan { signed: Some(serde_json::to_string(&signed)?), ..Plan::default() };
             for cid in cids.difference(&old) {
                 match s.control.owner(cid)? {
                     Some(o) if o == client => plan.remove.push(cid.clone()),
@@ -249,9 +265,40 @@ impl Service {
                     return err("closure-unknown", "only the caller's own content can be forgotten");
                 }
             }
-            let plan = Plan { add: vec![], remove: cids.iter().cloned().collect() };
+            let plan = Plan { remove: cids.iter().cloned().collect(), ..Plan::default() };
             s.control.plan(client, request, &plan)?;
             Ok((s.volume.repack(cids, Some(bind))?, plan))
         })
+    }
+
+    // ---- for the sync of the Drive app itself, never for another app (ipc::handle_sync)
+
+    /// Every namespace that has content: its id, its app and its newest signed closure. Content that
+    /// was saved before the host kept signed closures is left out until its app saves again.
+    pub fn spaces(&mut self) -> Result<Vec<(String, String, Signed)>> {
+        let mut out = vec![];
+        for (id, label) in self.control.clients()? {
+            let Some(head) = self.head(&id)? else { continue };
+            let Some(record) = self.control.signed(&id)? else { continue };
+            let signed: Signed = serde_json::from_str(&record)?;
+            if signed.body.epoch == head.epoch && signed.body.root == head.root {
+                out.push((id, label, signed));
+            }
+        }
+        Ok(out)
+    }
+    /// One block of a namespace that is about to be adopted. The host checks the bytes, as always.
+    pub fn adopt_block(&mut self, client: &str, app: &str, quota: u64, request: &str, cid: &str, bytes: &[u8]) -> Result<Outcome> {
+        self.control.expect(client, app, quota)?;
+        // The old and the new version lie here side by side for a moment, so the quota does not count.
+        self.put_within(client, request, cid, bytes, false)
+    }
+    /// Makes a closure from another device the content of its namespace. Its app has signed it, so the
+    /// sync cannot make one up. `replace` drops what this device has, and only the person may say so.
+    pub fn adopt(&mut self, client: &str, app: &str, request: &str, signed: &Signed, replace: bool) -> Result<Outcome> {
+        if !replace && self.head(client)?.is_some() {
+            return err("closure-conflict", "this namespace already has content");
+        }
+        self.set_closure_over(client, request, app, &signed.body, &signed.cids, &signed.content, replace)
     }
 }

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS request(client TEXT, id TEXT, bind TEXT NOT NULL, op 
   received INTEGER NOT NULL, state TEXT NOT NULL, code TEXT, body TEXT, generation INTEGER, seq INTEGER, PRIMARY KEY(client, id)) STRICT;
 CREATE INDEX IF NOT EXISTS request_bind ON request(bind);
 CREATE INDEX IF NOT EXISTS request_received ON request(received);
+CREATE TABLE IF NOT EXISTS signed(client TEXT PRIMARY KEY, record TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS expired(bind TEXT PRIMARY KEY) STRICT;";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +40,9 @@ pub enum Outcome {
 pub struct Plan {
     pub add: Vec<(String, u64)>,
     pub remove: Vec<String>,
+    /// The closure as its app signed it, for the sync.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signed: Option<String>,
 }
 
 pub struct Control {
@@ -76,6 +80,20 @@ impl Control {
         self.db.execute("INSERT INTO client VALUES(?1, ?2, ?3, NULL) ON CONFLICT(id) DO UPDATE SET quota=excluded.quota, label=excluded.label", params![id, label, quota as i64])?;
         self.client(&id)
     }
+    /// A namespace that comes from another device, before its app has asked for anything here.
+    pub fn expect(&self, id: &str, label: &str, quota: u64) -> Result<()> {
+        self.db.execute("INSERT OR IGNORE INTO client VALUES(?1, ?2, ?3, NULL)", params![id, label, quota as i64])?;
+        Ok(())
+    }
+    /// Every namespace with its label.
+    pub fn clients(&self) -> Result<Vec<(String, String)>> {
+        let mut q = self.db.prepare("SELECT id, label FROM client ORDER BY id")?;
+        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+    pub fn signed(&self, client: &str) -> Result<Option<String>> {
+        Ok(self.db.query_row("SELECT record FROM signed WHERE client=?1", [client], |r| r.get(0)).optional()?)
+    }
     pub fn client(&self, id: &str) -> Result<Client> {
         self.db.query_row("SELECT id, quota, signer FROM client WHERE id=?1", [id], |r| Ok(Client { id: r.get(0)?, quota: r.get::<_, i64>(1)? as u64, signer: r.get(2)? }))
             .optional()?.ok_or(Error { code: "unauthorized", reason: "unknown client".into() })
@@ -105,6 +123,9 @@ impl Control {
         }
         for (cid, bytes) in &plan.add {
             self.db.execute("INSERT INTO member VALUES(?1, ?2, ?3) ON CONFLICT(cid) DO NOTHING", params![cid, client, *bytes as i64])?;
+        }
+        if let Some(record) = &plan.signed {
+            self.db.execute("INSERT INTO signed VALUES(?1, ?2) ON CONFLICT(client) DO UPDATE SET record=excluded.record", params![client, record])?;
         }
         Ok(())
     }

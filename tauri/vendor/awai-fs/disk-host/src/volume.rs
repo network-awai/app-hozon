@@ -309,6 +309,9 @@ impl Volume {
         } else if number(&root, "generation")? > 2 && !damaged {
             return Ok(self.halt("recovery", "a root slot is missing"));
         }
+        if slots.iter().any(|s| s.root["format"] != json!(FORMAT)) {
+            return Ok(self.halt("recovery", "a root slot has a format this program does not know"));
+        }
         if root["lineage"] != label["lineage"] || root["profile"] != label["profile"] || label["format"] != json!(FORMAT) {
             return Ok(self.halt("device-set", "label and root disagree"));
         }
