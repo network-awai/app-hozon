@@ -299,7 +299,7 @@ describe("端末", () => {
     await user.click(within(phone as HTMLElement).getByRole("button", { name: "停止" }));
     expect(await within(phone as HTMLElement).findByText(/停止中/)).toBeInTheDocument();
 
-    const unused = screen.getByRole("list", { name: "使われていない暗号化データ" });
+    const unused = screen.getByRole("list", { name: "使われていない保存データ" });
     const before = within(unused).getAllByRole("button", { name: "破棄" }).length;
     await user.click(within(unused).getAllByRole("button", { name: "破棄" })[0]);
     await user.click(within(dialog()).getByRole("button", { name: "破棄" }));

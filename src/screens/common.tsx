@@ -6,7 +6,8 @@ import { useOsdkObjects } from "@osdk/react";
 import { useCallback, useState } from "react";
 import { ME } from "../../osdk/fixtures.mts";
 import { sha256Bytes } from "../../osdk/sha256.mts";
-import { Button, Dialog, Empty, Field, consentShare, formatBytes, formatDateTime, newId, nowIso, useAction, type ConsentReceipt } from "../ui/kit";
+import { useDriveKeep } from "../osdk/driveKeep";
+import { Button, Dialog, Empty, Field, consentShare, formatBytes, formatDateTime, newId, nowIso, useAction, useApp, type ConsentReceipt } from "../ui/kit";
 
 export type FileObj = Osdk.Instance<File>;
 export type FolderObj = Osdk.Instance<Folder>;
@@ -114,13 +115,15 @@ const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padSt
 
 /**
  * Records new content on this device: registers the device the first time,
- * then seals a record of the bytes (size and SHA-256). The bytes themselves
- * stay in the device's Drive storage; the ontology keeps only the record.
+ * keeps the bytes in the device's Drive storage, then seals a record of them
+ * (size and SHA-256). A browser has no such storage and keeps only the record.
  */
 export function useSealContent() {
   const { data: devices } = useOsdkObjects(DeviceHost, { where: { isOnline: true } });
   const register = useAction(registerDeviceHost);
   const seal = useAction(sealEncryptedFile);
+  const keep = useDriveKeep();
+  const { notify } = useApp();
   return useCallback(
     async (bytes: Uint8Array, mimeType: string): Promise<SealedContent | undefined> => {
       let deviceHostId = devices?.[0]?.deviceHostId;
@@ -130,11 +133,17 @@ export function useSealContent() {
         if (!ok) return undefined;
       }
       const contentSha256 = hex(sha256Bytes(bytes));
+      try {
+        await keep?.put(contentSha256, bytes);
+      } catch (error) {
+        notify(/storage-full/.test(String(error)) ? "空き容量が足りないため、保存できませんでした。" : /file-too-large/.test(String(error)) ? "256 MB を超えるファイルは保存できません。" : "保存できませんでした。もう一度お試しください。", "error");
+        return undefined;
+      }
       const encryptedRecordId = newId("rec");
       const ok = await seal.run({ encryptedRecordId, ciphertextSizeBytes: bytes.length, ciphertextSha256: contentSha256, deviceHostId, sealedAt: nowIso() });
       return ok ? { encryptedRecordId, sizeBytes: bytes.length, contentSha256, mimeType } : undefined;
     },
-    [devices, register, seal],
+    [devices, register, seal, keep, notify],
   );
 }
 
@@ -145,6 +154,7 @@ export function ContentDialog({ title, askName, onContent, onClose, children }: 
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<globalThis.File | null>(null);
   const [busy, setBusy] = useState(false);
+  const keep = useDriveKeep();
   const ready = mode === "text" ? (!askName || name.trim()) && text.length > 0 : Boolean(picked);
   const submit = async () => {
     setBusy(true);
@@ -187,7 +197,7 @@ export function ContentDialog({ title, askName, onContent, onClose, children }: 
         <Field label="ファイル">{(id) => <input id={id} type="file" onChange={(e) => setPicked(e.target.files?.[0] ?? null)} />}</Field>
       )}
       {children}
-      <p className="awai-muted awai-caption">内容はこの端末に保存し、大きさと SHA-256 を記録します。外部には送りません。</p>
+      <p className="awai-muted awai-caption">{keep ? "内容はこの端末に保存します。外部には送りません。" : "ここでは名前と大きさだけを記録します。内容は保存しません。"}</p>
     </Dialog>
   );
 }

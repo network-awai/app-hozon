@@ -21,7 +21,8 @@ import { useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useEffect, useRef, useState } from "react";
 import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
-import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction, useOpenInApp } from "../ui/kit";
+import { useDriveKeep } from "../osdk/driveKeep";
+import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction, useApp, useOpenInApp } from "../ui/kit";
 import { ContentDialog, FolderPicker, OWNER, ShareDialog, fileIcon, useSealContent, type FileObj } from "./common";
 import { PermissionList } from "./permissions";
 
@@ -131,7 +132,7 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
               )}
             </dd>
             <dt>状態</dt>
-            <dd>{active ? "この端末で暗号化して保存" : "ゴミ箱"}</dd>
+            <dd>{active ? "この端末に保存" : "ゴミ箱"}</dd>
           </dl>
         </section>
         {active ? (
@@ -146,6 +147,7 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
             {mine ? <Button kind="text" onClick={() => setDialog("trash")}>ゴミ箱に移動</Button> : null}
           </div>
         ) : null}
+        {active ? <Content file={f} /> : null}
         {mine ? (
           <section aria-labelledby="h-access">
             <h2 id="h-access" className="section-title">アクセスできる人</h2>
@@ -187,6 +189,35 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
       ) : null}
       {dialog === "version" ? <NewVersionDialog file={f} onClose={() => setDialog(null)} /> : null}
     </>
+  );
+}
+
+/** The content itself: a short text is shown here, everything opens in another app. */
+function Content({ file }: { file: FileObj }) {
+  const keep = useDriveKeep();
+  const { notify } = useApp();
+  const [text, setText] = useState<string | null>(null);
+  const sha256 = String(file.contentSha256 ?? "");
+  const short = file.mimeType?.startsWith("text/") && Number(file.sizeBytes) <= 65536;
+  useEffect(() => {
+    let current = true;
+    setText(null);
+    if (keep && short) keep.text(sha256).then((t) => current && setText(t), () => undefined);
+    return () => {
+      current = false;
+    };
+  }, [keep, short, sha256]);
+  if (!keep) return null;
+  const open = () =>
+    keep.open(sha256, String(file.fileName)).catch((error: unknown) => notify(/content-missing/.test(String(error)) ? "このファイルの内容は、この端末にありません。" : "このファイルを開けませんでした。開けるアプリがあるか確かめてください。", "error"));
+  return (
+    <section aria-labelledby="h-content">
+      <div className="section-head">
+        <h2 id="h-content" className="section-title">内容</h2>
+        <Button kind="text" onClick={() => void open()}>ほかのアプリで開く</Button>
+      </div>
+      {text !== null ? <pre className="file-text">{text}</pre> : null}
+    </section>
   );
 }
 

@@ -1,1 +1,1 @@
-<paths xmlns:android="http://schemas.android.com/apk/res/android"><files-path name="drive" path="drive-local-v1/" /></paths>
+<paths xmlns:android="http://schemas.android.com/apk/res/android"><files-path name="drive" path="drive-local-v1/" /><files-path name="content" path="drive-store-v1/content/" /></paths>

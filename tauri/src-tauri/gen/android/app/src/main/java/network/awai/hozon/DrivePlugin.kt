@@ -29,6 +29,7 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
  private val account by lazy{DriveAccountLink(owner)}
  private val saf by lazy{DriveSafSession(owner)}
  private val local by lazy{DriveFiles(File(owner.filesDir,"drive-local-v1"))}
+ private val store by lazy{DriveStore(File(owner.filesDir,"drive-store-v1"),local)}
  private fun localizedContext(lang:String?):Context{
   val normalized=lang?.trim()?.lowercase(Locale.ROOT)?:""
   val tag=when{
@@ -41,8 +42,8 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
   return owner.createConfigurationContext(config)
  }
  private fun sync(parent:String){val dir=local.resolve(parent);require(dir.isDirectory);val fd=android.system.Os.open(dir.path,android.system.OsConstants.O_RDONLY,0);try{android.system.Os.fsync(fd)}finally{android.system.Os.close(fd)}}
- private fun args(i:Invoke):JSONObject{val raw=i.getArgs().getString("payload");require(raw.toByteArray().size<=131072);return JSONObject(raw)}
- private fun code(e:Exception):String{android.util.Log.w("AwaiDrive",e.javaClass.simpleName+":"+e.stackTrace.take(10).joinToString(";"){it.className+"."+it.methodName+":"+it.lineNumber});if(e is FileAlreadyExistsException)return "file-exists";return e.message?.takeIf{it in setOf("invalid-name","invalid-path","storage-full","storage-unavailable","file-too-large","entry-limit","file-busy","source-size-changed","local-provider-required","unsynced-data","recovery-required","restore-mismatch","sync-size-limit","account-mismatch","account-device-key-missing","invalid-account-link","account-broker-unavailable","account-approval-denied","account-vault-mismatch","file-exists","cache-cancelled","cache-absent","permission-lost","persist-unsupported","invalid-saf-record","invalid-bytes","blob-absent","cache-corrupt","sha-mismatch","cache-limit","foreign-directory-refused")}?:"drive-operation-failed"}
+ private fun args(i:Invoke):JSONObject{val raw=i.getArgs().getString("payload");val size=raw.toByteArray().size;require(size<=DriveStore.MAX_STATE*2);return JSONObject(raw).also{require(size<=131072||it.getString("op")=="storeWrite")}}
+ private fun code(e:Exception):String{android.util.Log.w("AwaiDrive",e.javaClass.simpleName+":"+e.stackTrace.take(10).joinToString(";"){it.className+"."+it.methodName+":"+it.lineNumber});if(e is FileAlreadyExistsException)return "file-exists";return e.message?.takeIf{it in setOf("unreadable-state","state-conflict","data-too-large","content-missing","invalid-name","invalid-path","storage-full","storage-unavailable","file-too-large","entry-limit","file-busy","source-size-changed","local-provider-required","unsynced-data","recovery-required","restore-mismatch","sync-size-limit","account-mismatch","account-device-key-missing","invalid-account-link","account-broker-unavailable","account-approval-denied","account-vault-mismatch","file-exists","cache-cancelled","cache-absent","permission-lost","persist-unsupported","invalid-saf-record","invalid-bytes","blob-absent","cache-corrupt","sha-mismatch","cache-limit","foreign-directory-refused")}?:"drive-operation-failed"}
  @Command fun execute(i:Invoke){try{val q=args(i);val op=q.getString("op");if(op.startsWith("sync")){syncWorker.execute{try{i.resolve(JSObject(DriveSync(owner).execute(q).toString()))}catch(e:Exception){i.reject(code(e))}};return};if(op=="cachePick"){startActivityForResult(i,Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),"cachePicked");return};if((op.startsWith("account")&&op!="accountProof")||op.startsWith("vault")||op.startsWith("cache")){worker.execute{try{val response=if(op.startsWith("account")) account.execute(q) else if(op.startsWith("vault")) vault.execute(q) else saf.execute(q);i.resolve(JSObject(response.toString()))}catch(e:Exception){i.reject(code(e))}};return};when(op){
   "accountProof"->{
    val host="network.awai.home"
@@ -64,6 +65,15 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
    owner.startActivity(Intent.createChooser(intent,chooserTitle))
    i.resolve()
   }
+  // The records and the content behind the Drive screens (AWAI-4697).
+  "storeRead","storeWrite","contentPut","contentRefer","contentText","contentDrop","earlierFiles"->worker.execute{try{i.resolve(JSObject(stored(q).toString()))}catch(e:Exception){i.reject(code(e))}}
+  "contentOpen"->{
+   val f=store.file(q.getString("sha256"));val name=DriveFiles.name(q.getString("name"))
+   val uri=FileProvider.getUriForFile(owner,owner.packageName+".fileprovider",f,name)
+   val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,DriveDocuments.mime(File(name))).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+   owner.startActivity(Intent.createChooser(intent,localizedContext(q.optString("lang","")).getString(R.string.open_file_chooser_title)))
+   i.resolve()
+  }
   "list","mkdir","createText"->worker.execute{try{val parent=q.getString("parent");when(q.getString("op")){
    "list"->{val rows=JSONArray();for(f in local.list(parent))rows.put(JSONObject().put("name",f.name).put("path",local.path(f)).put("directory",f.isDirectory).put("bytes",f.length()).put("local",true).put("remoteVerified",false));i.resolve(JSObject().put("entries",rows))}
    "mkdir"->{local.mkdir(parent,q.getString("name"));sync(parent);i.resolve()}
@@ -71,6 +81,15 @@ class DrivePlugin(private val owner:Activity):Plugin(owner){
   }}catch(e:Exception){i.reject(code(e))}}
   else->i.reject("unsupported-operation")
  }}catch(e:Exception){i.reject(code(e))}}
+ private fun stored(q:JSONObject):JSONObject=when(q.getString("op")){
+  "storeRead"->store.read().let{JSONObject().put("revision",it.revision).put("state",it.text)}
+  "storeWrite"->JSONObject().put("revision",store.write(q.getLong("expectedRevision"),q.getString("state")))
+  "contentPut"->{store.put(q.getString("sha256"),android.util.Base64.decode(q.getString("part"),android.util.Base64.NO_WRAP),q.getBoolean("first"),q.getBoolean("last"));JSONObject()}
+  "contentRefer"->store.refer(q.getString("path")).let{JSONObject().put("sha256",it.sha256).put("bytes",it.bytes)}
+  "contentText"->JSONObject().put("text",store.text(q.getString("sha256")))
+  "contentDrop"->{store.drop(q.getString("sha256"));JSONObject()}
+  else->JSONObject().put("entries",JSONArray(store.earlier().map{JSONObject().put("path",it.path).put("directory",it.directory).put("bytes",it.bytes).put("modifiedAt",it.modifiedAt).put("mime",DriveDocuments.mime(File(it.path)))}))
+ }
  @ActivityCallback fun accountApproved(i:Invoke,result:ActivityResult){
   val raw=result.data?.getStringExtra("accountProof")
   if(result.resultCode!=Activity.RESULT_OK||raw==null||raw.length>16384){i.reject("account-approval-denied");return}

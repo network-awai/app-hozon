@@ -175,6 +175,9 @@ export class LocalOntologyEngine {
   private readonly now?: () => string;
   private revision = 0;
   private loadError: string | undefined;
+  private saving: Promise<unknown> = Promise.resolve();
+  /** Paths of an earlier version whose files and folders are in the records, or were deleted since. */
+  readonly carried = new Set<string>();
 
   constructor(options: EngineOptions) {
     this.metadata = options.metadata;
@@ -193,13 +196,14 @@ export class LocalOntologyEngine {
     try {
       const state = await this.store.read();
       this.revision = state.revision;
-      const data = state.data as { schema?: string; records?: Record<string, StoredRecord[]> } | null;
+      const data = state.data as { schema?: string; records?: Record<string, StoredRecord[]>; carried?: string[] } | null;
       if (state.revision > 0) {
         if (data?.schema !== STATE_SCHEMA || typeof data.records !== "object" || data.records === null) {
           this.loadError = "unreadable-state";
           return;
         }
         this.runtime = createDomainOsdkRuntime({ now: this.now, initialRecords: data.records });
+        for (const path of data.carried ?? []) this.carried.add(path);
       }
     } catch (err) {
       this.loadError = err instanceof Error ? err.message : String(err);
@@ -224,13 +228,38 @@ export class LocalOntologyEngine {
     return this.runtime.getReceipts();
   }
 
-  private async persist(): Promise<void> {
-    if (!this.store) return;
-    const next = await this.store.write({
-      expectedRevision: this.revision,
-      data: { schema: STATE_SCHEMA, records: this.runtime.exportRecords() },
+  list(objectType: string): StoredRecord[] {
+    return this.runtime.listObjects(objectType);
+  }
+
+  /** Several actions in one save. `steps` returns the earlier paths that they stand for. Nothing stays when the save fails. */
+  async submitAll(steps: (submit: (action: ActionApiName, params: Wire) => boolean) => string[]): Promise<boolean> {
+    if (this.loadError) return false;
+    const before = this.runtime.exportRecords();
+    let paths: string[] = [];
+    try {
+      paths = steps((action, params) => this.runtime.submit(action, params).ok);
+      for (const path of paths) this.carried.add(path);
+      await this.persist();
+      return true;
+    } catch {
+      this.runtime = createDomainOsdkRuntime({ now: this.now, initialRecords: before });
+      for (const path of paths) this.carried.delete(path);
+      return false;
+    }
+  }
+
+  /** One save after the other, so that two at once do not refuse each other. */
+  private persist(): Promise<void> {
+    const store = this.store;
+    if (!store) return Promise.resolve();
+    const next = this.saving.catch(() => undefined).then(async () => {
+      const carried = this.carried.size ? { carried: [...this.carried] } : {};
+      const saved = await store.write({ expectedRevision: this.revision, data: { schema: STATE_SCHEMA, records: this.runtime.exportRecords(), ...carried } });
+      this.revision = saved.revision;
     });
-    this.revision = next.revision;
+    this.saving = next;
+    return next;
   }
 
   private typeMeta(objectType: string): ObjectTypeFullMeta | undefined {

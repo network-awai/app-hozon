@@ -2,13 +2,15 @@
 // recent files and search, My Drive and shared drives, shared with me,
 // starred, trash, file details with versions and comments, and devices.
 import { useObservableClient, useOsdkClient } from "@osdk/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { resolveOpenObject, type OpenObjectError } from "./osdk/openObject";
 import { loadSample } from "./osdk/sample";
+import { carryOver, useDriveKeep } from "./osdk/driveKeep";
 import type { RootProps } from "./osdk/startApp";
 import { DevicesScreen } from "./screens/devices";
 import { FolderScreen, HomeScreen, MyDriveScreen, SharedScreen, SpaceScreen, StarredScreen, TrashScreen, type Nav } from "./screens/drive";
 import { FileScreen } from "./screens/file";
+import { OWNER } from "./screens/common";
 import { BottomNav, useApp, type Tab } from "./ui/kit";
 import { useStack } from "./ui/useStack";
 
@@ -54,6 +56,18 @@ export function App({ engine, initialOpen, initialOpenError }: RootProps) {
   useEffect(() => {
     if (engine.status.loadError) notify("保存データを読み込めませんでした。データは消さずに残しています。", "error");
   }, [engine, notify]);
+  // Files that an earlier version saved, or that another app shared, appear here (AWAI-4697).
+  const keep = useDriveKeep();
+  const carrying = useRef(false);
+  useEffect(() => {
+    if (!keep || engine.status.loadError || carrying.current) return;
+    carrying.current = true;
+    const left = "以前のファイルの一部をまだ表示できません。元のファイルは残っています。次に開いたときに、もう一度試します。";
+    carryOver(keep, engine, OWNER, () => {
+      void observable.invalidateAll?.();
+      setEmpty(engine.isEmpty());
+    }).then((r) => r.left > 0 && notify(left, "error"), () => notify(left, "error"));
+  }, [engine, keep, notify, observable]);
 
   const sample = async () => {
     await loadSample(client);

@@ -4,6 +4,7 @@ import { captureSyncSnapshot, DeviceHost, EncryptedFileRecord, File, registerDev
 import { useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
 import { sha256Hex } from "../../osdk/sha256.mts";
+import { useDriveKeep } from "../osdk/driveKeep";
 import { AppBar, Button, Confirm, Empty, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
 import { AccountSync } from "./accountSync";
 
@@ -109,16 +110,17 @@ function SealedRecords() {
   const { data: records } = useOsdkObjects(EncryptedFileRecord, { where: { sealState: "sealed" }, orderBy: { sealedAt: "desc" } });
   const { data: files } = useOsdkObjects(File, { where: { lifecycleState: "active" } });
   const revoke = useAction(revokeEncryptedFile);
+  const keep = useDriveKeep();
   const [target, setTarget] = useState<string | null>(null);
   if (!records || !files) return null;
   const used = new Set(files.map((f) => f.encryptedRecordId));
   const unused = records.filter((r) => !used.has(r.encryptedRecordId));
   return (
     <section aria-labelledby="h-records">
-      <h2 id="h-records" className="section-title">使われていない暗号化データ</h2>
-      <p className="awai-caption">ゴミ箱から完全に削除したファイルや古い版の暗号化データです。破棄すると読めなくなります。</p>
+      <h2 id="h-records" className="section-title">使われていない保存データ</h2>
+      <p className="awai-caption">ゴミ箱から完全に削除したファイルや古い版の保存データです。破棄すると読めなくなります。</p>
       {unused.length === 0 ? <Empty>ありません。</Empty> : null}
-      <ul className="row-list" aria-label="使われていない暗号化データ">
+      <ul className="row-list" aria-label="使われていない保存データ">
         {unused.map((r) => (
           <li className="row" key={r.encryptedRecordId}>
             <span className="row__icon" aria-hidden="true">🔒</span>
@@ -136,12 +138,18 @@ function SealedRecords() {
       </ul>
       {target ? (
         <Confirm
-          title="暗号化データを破棄"
+          title="保存データを破棄"
           confirmLabel="破棄"
           destructive
           body={<>このデータは二度と読めなくなります。版の履歴に残っている場合、その版も開けなくなります。</>}
           onClose={() => setTarget(null)}
-          onConfirm={() => revoke.run({ objectToModifyParameter: target, sealState: "revoked", revokedAt: nowIso() }, "破棄しました")}
+          onConfirm={async () => {
+            const sha256 = records.find((r) => r.encryptedRecordId === target)?.ciphertextSha256;
+            const ok = await revoke.run({ objectToModifyParameter: target, sealState: "revoked", revokedAt: nowIso() }, "破棄しました");
+            // The same content may belong to another file.
+            if (ok && sha256 && !records.some((r) => r.encryptedRecordId !== target && r.ciphertextSha256 === sha256)) await keep?.drop(sha256).catch(() => undefined);
+            return ok;
+          }}
         />
       ) : null}
     </section>
