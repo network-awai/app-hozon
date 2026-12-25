@@ -1,4 +1,5 @@
 // Domain guards and Functions (query types) for the Awai Drive user ontology.
+import { isExpired, shareTermProblem } from "./share-term.mts";
 import type { ActionApiName } from "./constants.mts";
 import { byString, byTimeDesc, qInt, qObjects, qStr, type QueryDefinition } from "./query-types.mts";
 import type { ActionGuard, GuardContext, StoredRecord } from "./rules.mts";
@@ -34,12 +35,14 @@ function shareGuard(targetField: "fileId" | "folderId" | "sharedSpaceId"): Actio
     }
     if (p.granteeKind === "link" && p.granteePersonId !== undefined) return "A link share has no granteePersonId";
     if (targetField !== "sharedSpaceId") {
+      const term = shareTermProblem(p.expiresAt, ctx.now);
+      if (term) return term;
       const target = ctx.get(targetField === "fileId" ? "File" : "Folder", String(p[targetField]));
       if (target && p.granteePersonId !== undefined && target.ownerPersonId === p.granteePersonId) return "The owner already has access";
     }
     const duplicate = ctx
       .list("Permission")
-      .some((x) => x.permissionState === "active" && x[targetField] === p[targetField] && x.granteeKind === p.granteeKind && same(x.granteePersonId, p.granteePersonId));
+      .some((x) => x.permissionState === "active" && !isExpired(x, ctx.now) && x[targetField] === p[targetField] && x.granteeKind === p.granteeKind && same(x.granteePersonId, p.granteePersonId));
     return duplicate ? "That access already exists" : undefined;
   };
 }
@@ -118,7 +121,7 @@ export const QUERIES: readonly QueryDefinition[] = [
     parameters: { personId: { dataType: qStr(), required: true, description: "renrakusaki Person primary key of the viewer" } },
     output: qObjects("File"),
     run: (ctx, p) => {
-      const mine = ctx.list("Permission").filter((x) => x.permissionState === "active" && x.granteePersonId === p.personId);
+      const mine = ctx.list("Permission").filter((x) => x.permissionState === "active" && !isExpired(x, ctx.now) && x.granteePersonId === p.personId);
       const fileIds = new Set(mine.map((x) => x.fileId).filter(Boolean));
       const folderIds = new Set(mine.map((x) => x.folderId).filter(Boolean));
       return activeFiles(ctx.list)

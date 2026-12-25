@@ -63,6 +63,8 @@ export interface ActionRule {
 }
 
 export interface GuardContext {
+  /** Time of this execution, from the runtime and not from the caller. */
+  readonly now: string;
   readonly params: Readonly<Record<string, unknown>>;
   readonly existing?: Readonly<StoredRecord>;
   readonly merged: Readonly<StoredRecord>;

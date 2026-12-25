@@ -234,7 +234,7 @@ export function createDomainOsdkRuntime(options: RuntimeOptions = {}) {
 
     const guard = (ACTION_GUARDS as Readonly<Record<string, ((ctx: GuardContext) => string | undefined) | undefined>>)[actionApiName];
     if (guard) {
-      const guardError = guard({ params, existing, merged, list, get });
+      const guardError = guard({ now: recordedAt, params, existing, merged, list, get });
       if (guardError) return { ok: false, reason: guardError };
     }
 
@@ -315,7 +315,7 @@ export function createDomainOsdkRuntime(options: RuntimeOptions = {}) {
     if (!q) return { ok: false, reason: `Unknown query: ${queryApiName}` };
     const paramError = checkQueryParams(q, params);
     if (paramError) return { ok: false, reason: paramError };
-    return { ok: true, value: q.run({ list, get }, params) };
+    return { ok: true, value: q.run({ now: now(), list, get }, params) };
   }
 
   return {

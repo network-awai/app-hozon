@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.network-awai-app-hozon-v1",
   "ontologyApiName": "networkAwaiAppHozon",
-  "ontologySha256": "b61f9167c0fd3373f7744ce2675243914a3820c87c302abbeb1b71b7d007ecff",
-  "ontologyMetadataSha256": "4f7cb64401c054e7a24e91e70c2f67683aa58aef09a2c5a8fbfd3766fa5d56a8",
+  "ontologySha256": "29cc9b6725e7618b20325e64f06a2f4ffcdfd57d599e28c71027bd549a58b0ce",
+  "ontologyMetadataSha256": "f0c1f8bfaf036c2d37aa8ed8579c8c1e0bd40008fb77ae5e4ddbcfd072e43abc",
   "repoMetaOntologySha256": "a29905c633ff14987bc9dc915c55189a3bd25f476e8ac84c2333c4cdd1917cc1",
-  "sdkTreeSha256": "218b8e2fdde2ac912fb797c4eb2ba12bafa86e787d5cf725d6cd84ad870fd901",
+  "sdkTreeSha256": "5d253331199ba672cb2152ef7af6ebf66c40818c972666b32bc3ba7e4f988ade",
   "fileCount": 57,
   "files": [
     {
@@ -97,11 +97,11 @@
     },
     {
       "path": "sdk/ontology/actions/shareFile.ts",
-      "sha256": "c6ec5ece033eee02ae4d85a467bc92417a792394dbc95dcb7d2789e731e06b29"
+      "sha256": "17566b3e28700145622edaf6f103080f5c35d81ac1c65cb2e4d0da8ba8de7957"
     },
     {
       "path": "sdk/ontology/actions/shareFolder.ts",
-      "sha256": "6f53070dfe7a5707a350f1de78cb82572d8110334a660bb2146c9f7f1525a7b3"
+      "sha256": "bba52c734ac2068f2b2739b75f0eb739f6e7983849d94fca92814a59ff207f4c"
     },
     {
       "path": "sdk/ontology/actions/starFile.ts",
@@ -169,7 +169,7 @@
     },
     {
       "path": "sdk/ontology/objects/Permission.ts",
-      "sha256": "003ff33340c97003f22086080376ca1fe3b77c6f8ee2e5c3de06620cb7899366"
+      "sha256": "7b8fe5dfdded6c2ec9ac7cdce2049d36ddbcef6fba682228dafa219662053e33"
     },
     {
       "path": "sdk/ontology/objects/Person.ts",

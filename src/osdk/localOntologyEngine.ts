@@ -6,6 +6,7 @@
 // Shared verbatim by app-hozon, app-fairu and app-shashin.
 import { createClient, type Client } from "@osdk/client";
 import { ACTION_BINDINGS, type ActionApiName } from "../../osdk/constants.mts";
+import { checkOf, exportProblem } from "../../osdk/export-check.mts";
 import type { ActionRule, StoredRecord } from "../../osdk/rules.mts";
 import { createDomainOsdkRuntime, type DomainOsdkRuntime } from "../../osdk/runtime.mts";
 
@@ -196,10 +197,16 @@ export class LocalOntologyEngine {
     try {
       const state = await this.store.read();
       this.revision = state.revision;
-      const data = state.data as { schema?: string; records?: Record<string, StoredRecord[]>; carried?: string[] } | null;
+      const data = state.data as { schema?: string; records?: Record<string, StoredRecord[]>; carried?: string[]; check?: unknown } | null;
       if (state.revision > 0) {
         if (data?.schema !== STATE_SCHEMA || typeof data.records !== "object" || data.records === null) {
           this.loadError = "unreadable-state";
+          return;
+        }
+        // States from before AWAI-3992 have no check; the next save adds it.
+        const problem = "check" in data ? exportProblem(data.records, data.check) : undefined;
+        if (problem) {
+          this.loadError = problem;
           return;
         }
         this.runtime = createDomainOsdkRuntime({ now: this.now, initialRecords: data.records });
@@ -255,7 +262,8 @@ export class LocalOntologyEngine {
     if (!store) return Promise.resolve();
     const next = this.saving.catch(() => undefined).then(async () => {
       const carried = this.carried.size ? { carried: [...this.carried] } : {};
-      const saved = await store.write({ expectedRevision: this.revision, data: { schema: STATE_SCHEMA, records: this.runtime.exportRecords(), ...carried } });
+      const records = this.runtime.exportRecords();
+      const saved = await store.write({ expectedRevision: this.revision, data: { schema: STATE_SCHEMA, records, check: checkOf(records), ...carried } });
       this.revision = saved.revision;
     });
     this.saving = next;

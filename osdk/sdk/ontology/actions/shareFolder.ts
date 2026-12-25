@@ -35,6 +35,12 @@ export namespace shareFolder {
       nullable: false;
       type: 'boolean';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     folderId: {
       displayName: 'FolderId';
       multiplicity: false;
@@ -74,7 +80,7 @@ export namespace shareFolder {
   };
 
   /**
-   * Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).
+   * Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).
    */
   export interface Params {
     readonly actor?: ActionParam.PrimitiveType<'string'> | null;
@@ -84,6 +90,8 @@ export namespace shareFolder {
     readonly consentScope?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly containsPersonalData: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly folderId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,7 +109,7 @@ export namespace shareFolder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).
+     * Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: shareFolder.Params,
@@ -116,7 +124,7 @@ export namespace shareFolder {
 }
 
 /**
- * Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).
+ * Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -126,6 +134,7 @@ export namespace shareFolder {
  * @param {ActionParam.PrimitiveType<"string">} [consentReceiptId]
  * @param {ActionParam.PrimitiveType<"string">} [consentScope]
  * @param {ActionParam.PrimitiveType<"boolean">} containsPersonalData
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} folderId
  * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
  * @param {ActionParam.PrimitiveType<"string">} granteeKind
@@ -136,7 +145,7 @@ export namespace shareFolder {
 export interface shareFolder extends ActionDefinition<shareFolder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'shareFolder';
-    description: 'Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).';
+    description: 'Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).';
     displayName: 'Share Folder';
     modifiedEntities: {
       Permission: {

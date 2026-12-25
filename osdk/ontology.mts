@@ -142,6 +142,7 @@ export const objPermission = userObject({
     role: str(),
     permissionState: str(),
     grantedAt: ts(),
+    expiresAt: ts(),
     revokedAt: ts(),
   },
 });
@@ -362,19 +363,19 @@ export const ACTIONS = [
   createAction(objPermission, {
     apiName: "share-file",
     displayName: "Share File",
-    description: "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+    description: "Gives a renrakusaki Person, or anyone with the link, access to an active file until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
     parameters: {
       permissionId: reqStr(), fileId: reqStr(), granteeKind: reqChoice(GRANTEE_KINDS), granteePersonId: optStr(),
-      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), ...consentParams,
+      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), expiresAt: reqTs(), ...consentParams,
     },
   }),
   createAction(objPermission, {
     apiName: "share-folder",
     displayName: "Share Folder",
-    description: "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+    description: "Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
     parameters: {
       permissionId: reqStr(), folderId: reqStr(), granteeKind: reqChoice(GRANTEE_KINDS), granteePersonId: optStr(),
-      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), ...consentParams,
+      role: reqChoice(PERMISSION_ROLES), grantedAt: reqTs(), expiresAt: reqTs(), ...consentParams,
     },
   }),
   createAction(objPermission, {

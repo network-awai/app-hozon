@@ -177,7 +177,7 @@ export const ACTION_BINDINGS = {
   },
   "share-file": {
     objectType: "Permission", primaryKey: "permissionId", kind: "create",
-    required: ["fileId", "granteeKind", "role", "grantedAt"], optional: SHARE_OPTIONAL,
+    required: ["fileId", "granteeKind", "role", "grantedAt", "expiresAt"], optional: SHARE_OPTIONAL,
     enums: { granteeKind: GRANTEE_KINDS, role: PERMISSION_ROLES },
     references: ACTIVE_FILE,
     defaults: { targetKind: "file", permissionState: "active" },
@@ -185,7 +185,7 @@ export const ACTION_BINDINGS = {
   },
   "share-folder": {
     objectType: "Permission", primaryKey: "permissionId", kind: "create",
-    required: ["folderId", "granteeKind", "role", "grantedAt"], optional: SHARE_OPTIONAL,
+    required: ["folderId", "granteeKind", "role", "grantedAt", "expiresAt"], optional: SHARE_OPTIONAL,
     enums: { granteeKind: GRANTEE_KINDS, role: PERMISSION_ROLES },
     references: { folderId: { objectType: "Folder", state: ACTIVE } },
     defaults: { targetKind: "folder", permissionState: "active" },

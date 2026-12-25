@@ -6,6 +6,7 @@ import { useOsdkObjects } from "@osdk/react";
 import { useCallback, useState } from "react";
 import { ME } from "../../osdk/fixtures.mts";
 import { sha256Bytes } from "../../osdk/sha256.mts";
+import { DEFAULT_SHARE_DAYS, SHARE_DAYS, shareEnd } from "../../osdk/share-term.mts";
 import { useDriveKeep } from "../osdk/driveKeep";
 import { Button, Dialog, Empty, Field, consentShare, formatBytes, formatDateTime, newId, nowIso, useAction, useApp, type ConsentReceipt } from "../ui/kit";
 
@@ -224,20 +225,23 @@ export function ShareDialog({
   what: string;
   roles: readonly string[];
   allowLink?: boolean;
-  onShare: (choice: ShareChoice, receipt: ConsentReceipt) => Promise<boolean>;
+  onShare: (choice: ShareChoice, receipt: ConsentReceipt, days: number) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [kind, setKind] = useState<"person" | "link">("person");
   const [personId, setPersonId] = useState("");
   const [role, setRole] = useState(roles[0]);
   const [personal, setPersonal] = useState(true);
+  const [days, setDays] = useState<number>(DEFAULT_SHARE_DAYS);
+  // A member of a shared drive stays until removed; a share ends by itself.
+  const ends = actionApiName !== "add-shared-space-member";
   const ready = kind === "link" || /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(personId.trim());
   const choice: ShareChoice = { granteeKind: kind, ...(kind === "person" ? { granteePersonId: personId.trim() } : {}), role, containsPersonalData: personal };
   const [busy, setBusy] = useState(false);
   const begin = async () => {
     setBusy(true);
     const receipt: ConsentReceipt = { consentReceiptId: newId("consent"), consentScope: kind === "link" || personal ? "owner" : "confirm", actor: "user" };
-    const ok = await consentShare({ actionApiName, choice }, () => onShare(choice, receipt));
+    const ok = await consentShare({ actionApiName, choice }, () => onShare(choice, receipt, days));
     setBusy(false);
     if (ok) onClose();
   };
@@ -279,6 +283,17 @@ export function ShareDialog({
           </select>
         )}
       </Field>
+      {ends ? (
+        <Field label="期限" hint={`${formatDateTime(shareEnd(nowIso(), days))}に共有が終わります。`}>
+          {(id) => (
+            <select id={id} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+              {SHARE_DAYS.map((d) => (
+                <option key={d} value={d}>{d === 365 ? "1 年" : `${d} 日`}</option>
+              ))}
+            </select>
+          )}
+        </Field>
+      ) : null}
       <label className="consent-check">
         <input type="checkbox" checked={personal} onChange={(e) => setPersonal(e.target.checked)} />
         <span>個人に関わる情報を含む</span>

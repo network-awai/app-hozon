@@ -93,6 +93,7 @@
         "role",
         "permissionState",
         "grantedAt",
+        "expiresAt",
         "revokedAt",
         "validationDigest",
         "executionMode",
@@ -541,7 +542,7 @@
     {
       "apiName": "share-file",
       "displayName": "Share File",
-      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
       "input": {
         "type": "object",
         "properties": {
@@ -565,6 +566,10 @@
           },
           "containsPersonalData": {
             "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "fileId": {
             "type": "string"
@@ -597,6 +602,7 @@
         },
         "required": [
           "containsPersonalData",
+          "expiresAt",
           "fileId",
           "grantedAt",
           "granteeKind",
@@ -609,7 +615,7 @@
     {
       "apiName": "share-folder",
       "displayName": "Share Folder",
-      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
       "input": {
         "type": "object",
         "properties": {
@@ -633,6 +639,10 @@
           },
           "containsPersonalData": {
             "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "folderId": {
             "type": "string"
@@ -665,6 +675,7 @@
         },
         "required": [
           "containsPersonalData",
+          "expiresAt",
           "folderId",
           "grantedAt",
           "granteeKind",
