@@ -20,7 +20,8 @@ export const STATE_COPY: Record<ScreenState, { title: string; detail: string }> 
 };
 
 export function DriveScreen(props: DriveScreenProps) {
-  useEffect(() => bind_native(document.documentElement), []);
+  // Only for buttons without a class, see startApp.
+  useEffect(() => bind_native(document.documentElement, { buttons: "button:not([class])" }), []);
   if (props.forcedState) return <DriveStateView state={props.forcedState} />;
   return <DriveApp engine={props.engine} initialOpen={props.initialOpen} initialOpenError={props.initialOpenError} />;
 }

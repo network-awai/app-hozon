@@ -21,7 +21,8 @@ export interface RootProps {
 }
 
 function BoundRoot({ Root, ...props }: RootProps & { Root: ComponentType<RootProps> }) {
-  useEffect(() => bind_native(document.documentElement), []);
+  // Only for buttons without a class: it would turn each row, icon and text button of these screens into a filled one.
+  useEffect(() => bind_native(document.documentElement, { buttons: "button:not([class])" }), []);
   return <OsdkThemeProvider defaultTheme="system"><OsdkProvider client={props.engine.createClient()}><AppProvider host={props.host ?? null} reasons={props.reasons}><Root engine={props.engine} initialOpen={props.initialOpen} initialOpenError={props.initialOpenError} /></AppProvider></OsdkProvider></OsdkThemeProvider>;
 }
 
