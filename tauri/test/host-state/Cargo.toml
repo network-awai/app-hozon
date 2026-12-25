@@ -1,0 +1,16 @@
+# Runs the tests in src-tauri/src/host.rs on a computer. The app itself builds that file only for Android.
+[package]
+name = "hozon-host-state"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+awai-disk-host = { path = "../../vendor/awai-fs/disk-host" }
+jni = "0.21.1"
+serde_json = "1"
+
+[workspace]

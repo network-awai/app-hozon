@@ -19,7 +19,7 @@ export interface SyncAnswer {
 }
 type Call = (request: Readonly<Record<string, string>>) => Promise<SyncAnswer>;
 
-const invokeDrive: Call = async (request) => {
+export const invokeDrive = async (request: Readonly<Record<string, string>>): Promise<SyncAnswer> => {
   const core = (window as { __TAURI__?: { core?: { invoke(command: string, args: unknown): Promise<unknown> } } }).__TAURI__?.core;
   if (!core) return { available: false };
   return (await core.invoke("drive_call", { request })) as SyncAnswer;
