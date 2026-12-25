@@ -23,6 +23,7 @@ export namespace Permission {
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
+    | 'expiresAt'
     | 'fileId'
     | 'folderId'
     | 'governanceStatus'
@@ -64,6 +65,12 @@ export namespace Permission {
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -220,6 +227,12 @@ export interface Permission extends $ObjectTypeDefinition {
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

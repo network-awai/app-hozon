@@ -861,6 +861,10 @@
           "containsPersonalData": {
             "type": "boolean"
           },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "fileId": {
             "type": "string"
           },
@@ -892,6 +896,7 @@
         },
         "required": [
           "containsPersonalData",
+          "expiresAt",
           "fileId",
           "grantedAt",
           "granteeKind",
@@ -934,6 +939,10 @@
           "containsPersonalData": {
             "type": "boolean"
           },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "folderId": {
             "type": "string"
           },
@@ -965,6 +974,7 @@
         },
         "required": [
           "containsPersonalData",
+          "expiresAt",
           "folderId",
           "grantedAt",
           "granteeKind",

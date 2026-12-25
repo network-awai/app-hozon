@@ -24,6 +24,7 @@ import {
 } from "@app/osdk";
 import { useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
+import { shareEnd } from "../../osdk/share-term.mts";
 import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
 import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
@@ -257,7 +258,7 @@ export function FolderScreen({ folderId, go, onBack }: { folderId: string; go: (
           what={`フォルダ「${f.folderName}」`}
           roles={["reader", "commenter", "writer"]}
           onClose={() => setDialog(null)}
-          onShare={(c, receipt) => share.run({ permissionId: newId("perm"), folderId: f.folderId, grantedAt: nowIso(), ...c, ...receipt }, "共有しました")}
+          onShare={(c, receipt, days) => share.run({ permissionId: newId("perm"), folderId: f.folderId, grantedAt: nowIso(), ...c, expiresAt: shareEnd(nowIso(), days), ...receipt }, "共有しました")}
         />
       ) : null}
       {dialog === "trash" ? (

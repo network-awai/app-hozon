@@ -1075,7 +1075,7 @@
     },
     "share-file": {
       "apiName": "share-file",
-      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
       "displayName": "Share File",
       "operations": [
         {
@@ -1157,6 +1157,15 @@
           },
           "description": "",
           "displayName": "ContainsPersonalData",
+          "required": true,
+          "typeClasses": []
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
           "required": true,
           "typeClasses": []
         },
@@ -1260,7 +1269,7 @@
     },
     "share-folder": {
       "apiName": "share-folder",
-      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+      "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
       "displayName": "Share Folder",
       "operations": [
         {
@@ -1342,6 +1351,15 @@
           },
           "description": "",
           "displayName": "ContainsPersonalData",
+          "required": true,
+          "typeClasses": []
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
           "required": true,
           "typeClasses": []
         },
@@ -3353,6 +3371,18 @@
             },
             "displayName": "ExecutionMode",
             "rid": "ri.Permission.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.Permission.expiresAt",
             "status": {
               "type": "active"
             },

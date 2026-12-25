@@ -2053,6 +2053,32 @@
                 "active": {}
               }
             },
+            "expiresAt": {
+              "apiName": "expiresAt",
+              "displayMetadata": {
+                "displayName": "ExpiresAt",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "timestamp",
+                "timestamp": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
             "revokedAt": {
               "apiName": "revokedAt",
               "displayMetadata": {
@@ -2338,6 +2364,10 @@
                   "grantedAt": {
                     "type": "column",
                     "column": "grantedAt"
+                  },
+                  "expiresAt": {
+                    "type": "column",
+                    "column": "expiresAt"
                   },
                   "revokedAt": {
                     "type": "column",
@@ -9145,6 +9175,10 @@
                       "grantedAt": {
                         "type": "parameterId",
                         "parameterId": "grantedAt"
+                      },
+                      "expiresAt": {
+                        "type": "parameterId",
+                        "parameterId": "expiresAt"
                       }
                     },
                     "structFieldValues": {}
@@ -9383,6 +9417,34 @@
                   },
                   "conditionalOverrides": []
                 },
+                "expiresAt": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "dateTimePicker",
+                        "dateTimePicker": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "datetime",
+                        "datetime": {
+                          "type": "datetime",
+                          "datetime": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
                 "containsPersonalData": {
                   "defaultValidation": {
                     "display": {
@@ -9562,7 +9624,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164).",
+              "description": "Gives a renrakusaki Person, or anyone with the link, access to an active file until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
               "displayName": "Share File",
               "icon": {
                 "type": "blueprint",
@@ -9582,6 +9644,7 @@
               "granteePersonId",
               "role",
               "grantedAt",
+              "expiresAt",
               "containsPersonalData",
               "consentReceiptId",
               "consentScope",
@@ -9657,6 +9720,18 @@
                 },
                 "displayMetadata": {
                   "displayName": "GrantedAt",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "expiresAt": {
+                "id": "expiresAt",
+                "type": {
+                  "type": "timestamp",
+                  "timestamp": {}
+                },
+                "displayMetadata": {
+                  "displayName": "ExpiresAt",
                   "description": "",
                   "typeClasses": []
                 }
@@ -9759,6 +9834,10 @@
                       "grantedAt": {
                         "type": "parameterId",
                         "parameterId": "grantedAt"
+                      },
+                      "expiresAt": {
+                        "type": "parameterId",
+                        "parameterId": "expiresAt"
                       }
                     },
                     "structFieldValues": {}
@@ -9997,6 +10076,34 @@
                   },
                   "conditionalOverrides": []
                 },
+                "expiresAt": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "dateTimePicker",
+                        "dateTimePicker": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "datetime",
+                        "datetime": {
+                          "type": "datetime",
+                          "datetime": {}
+                        }
+                      },
+                      "required": {
+                        "type": "required",
+                        "required": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
                 "containsPersonalData": {
                   "defaultValidation": {
                     "display": {
@@ -10176,7 +10283,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164).",
+              "description": "Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164).",
               "displayName": "Share Folder",
               "icon": {
                 "type": "blueprint",
@@ -10196,6 +10303,7 @@
               "granteePersonId",
               "role",
               "grantedAt",
+              "expiresAt",
               "containsPersonalData",
               "consentReceiptId",
               "consentScope",
@@ -10271,6 +10379,18 @@
                 },
                 "displayMetadata": {
                   "displayName": "GrantedAt",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "expiresAt": {
+                "id": "expiresAt",
+                "type": {
+                  "type": "timestamp",
+                  "timestamp": {}
+                },
+                "displayMetadata": {
+                  "displayName": "ExpiresAt",
                   "description": "",
                   "typeClasses": []
                 }

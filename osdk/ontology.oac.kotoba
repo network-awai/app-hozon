@@ -50,7 +50,7 @@
     (:extends [:kotoba/Resource])
     (:implements [:gov/DomainGovernedArtifact])
     (:primary-key :app-hozon/Permission.permissionId)
-    (:properties [:permissionId :targetKind :fileId :folderId :sharedSpaceId :granteeKind :granteePersonId :role :permissionState :grantedAt :revokedAt :validationDigest :executionMode :egressPermitted :governanceStatus :createdAt :updatedAt])
+    (:properties [:permissionId :targetKind :fileId :folderId :sharedSpaceId :granteeKind :granteePersonId :role :permissionState :grantedAt :expiresAt :revokedAt :validationDigest :executionMode :egressPermitted :governanceStatus :createdAt :updatedAt])
     (:meaning "Access to a file, folder or shared space for a renrakusaki Person or anyone with the link. Granting one is an external transmission gated by the KOTOBA-164 consent rule."))
 
   (class :app-hozon/Revision
@@ -341,7 +341,7 @@
     (:consent-rule :KOTOBA-164)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Gives a renrakusaki Person, or anyone with the link, access to an active file. Requires a consent receipt (KOTOBA-164)."))
+    (:meaning "Gives a renrakusaki Person, or anyone with the link, access to an active file until a date, at most a year away. Requires a consent receipt (KOTOBA-164)."))
 
   (action :app-hozon/share-folder
     (:target :app-hozon/Permission)
@@ -349,7 +349,7 @@
     (:consent-rule :KOTOBA-164)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Gives a renrakusaki Person, or anyone with the link, access to an active folder. Requires a consent receipt (KOTOBA-164)."))
+    (:meaning "Gives a renrakusaki Person, or anyone with the link, access to an active folder until a date, at most a year away. Requires a consent receipt (KOTOBA-164)."))
 
   (action :app-hozon/star-file
     (:target :app-hozon/File)

@@ -80,6 +80,9 @@ describe("マイドライブ", () => {
 
     await user.click(screen.getByRole("button", { name: "共有" }));
     await user.click(within(dialog()).getByLabelText("リンクを知っている人"));
+    // A share ends after 30 days unless the person chooses otherwise (AWAI-3992).
+    expect(within(dialog()).getByLabelText("期限")).toHaveValue("30");
+    await user.selectOptions(within(dialog()).getByLabelText("期限"), "7");
     await user.click(within(dialog()).getByRole("button", { name: "共有する" }));
     const consent = await screen.findByRole("dialog", { name: "外部への送信の確認" });
     expect(within(consent).getByText(/共有するファイルまたはフォルダの権限/)).toBeInTheDocument();

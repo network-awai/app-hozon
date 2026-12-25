@@ -109,7 +109,7 @@ const ACTION_CASES: Record<ActionApiName, ActionCase> = {
     rejectMatch: /Duplicate/,
   },
   "share-file": {
-    ok: { permissionId: "perm-new", fileId: "fil-notes", granteeKind: "person", granteePersonId: ALICE, role: "writer", grantedAt: FIXED_NOW, ...CONFIRM },
+    ok: { permissionId: "perm-new", fileId: "fil-notes", granteeKind: "person", granteePersonId: ALICE, role: "writer", grantedAt: FIXED_NOW, expiresAt: "2027-01-10T00:00:00.000Z", ...CONFIRM },
     check: (rt) => {
       const permission = obj(rt, "Permission", "perm-new");
       assert.equal(permission?.targetKind, "file");
@@ -117,13 +117,13 @@ const ACTION_CASES: Record<ActionApiName, ActionCase> = {
       assert.equal(permission?.consentReceiptId, undefined, "consent fields stay on the receipt");
       assert.equal(rt.getReceipts().at(-1)?.consentScope, "confirm");
     },
-    reject: { permissionId: "perm-x", fileId: "fil-notes", granteeKind: "person", granteePersonId: ALICE, role: "writer", grantedAt: FIXED_NOW, containsPersonalData: false },
+    reject: { permissionId: "perm-x", fileId: "fil-notes", granteeKind: "person", granteePersonId: ALICE, role: "writer", grantedAt: FIXED_NOW, expiresAt: "2027-01-10T00:00:00.000Z", containsPersonalData: false },
     rejectMatch: /Consent required/,
   },
   "share-folder": {
-    ok: { permissionId: "perm-link", folderId: "fld-docs", granteeKind: "link", role: "reader", grantedAt: FIXED_NOW, ...OWNER },
+    ok: { permissionId: "perm-link", folderId: "fld-docs", granteeKind: "link", role: "reader", grantedAt: FIXED_NOW, expiresAt: "2027-01-10T00:00:00.000Z", ...OWNER },
     check: (rt) => assert.equal(rt.getReceipts().at(-1)?.requiresOwner, true),
-    reject: { permissionId: "perm-link2", folderId: "fld-docs", granteeKind: "link", role: "reader", grantedAt: FIXED_NOW, ...OWNER, actor: "agent" },
+    reject: { permissionId: "perm-link2", folderId: "fld-docs", granteeKind: "link", role: "reader", grantedAt: FIXED_NOW, expiresAt: "2027-01-10T00:00:00.000Z", ...OWNER, actor: "agent" },
     rejectMatch: /agent cannot substitute/,
   },
   "add-shared-space-member": {
@@ -251,7 +251,7 @@ describe(`${REPO_FULL_NAME} action types`, () => {
 
   it("computes the share consent scope from audience and personal data (KOTOBA-164)", () => {
     const rt = fresh();
-    const base = { permissionId: "perm-z", fileId: "fil-notes", granteeKind: "person", granteePersonId: BOB, role: "reader", grantedAt: FIXED_NOW };
+    const base = { permissionId: "perm-z", fileId: "fil-notes", granteeKind: "person", granteePersonId: BOB, role: "reader", grantedAt: FIXED_NOW, expiresAt: "2027-01-10T00:00:00.000Z" };
     // Personal data unspecified counts as personal data: owner scope, not confirm.
     assert.match(rt.submit("share-file", { ...base, consentReceiptId: "consent-synthetic-103", consentScope: "confirm" }).reason ?? "", /scope mismatch/);
     assert.match(rt.submit("share-file", { ...base, ...CONFIRM, granteePersonId: ME }).reason ?? "", /owner already has access/);

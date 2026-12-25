@@ -2,7 +2,8 @@
 // and open the person in the contacts app (renrakusaki) through the host.
 import { changePermissionRole, Permission, unshare } from "@app/osdk";
 import { useOsdkObjects } from "@osdk/react";
-import { Empty, consentUnshare, nowIso, useAction, useOpenInApp } from "../ui/kit";
+import { isExpired } from "../../osdk/share-term.mts";
+import { Empty, consentUnshare, formatDateTime, nowIso, useAction, useOpenInApp } from "../ui/kit";
 import { ROLE_LABEL } from "./common";
 
 export function PermissionList({ where, roles, empty }: { where: { fileId?: string; folderId?: string; sharedSpaceId?: string }; roles: readonly string[]; empty: string }) {
@@ -10,6 +11,8 @@ export function PermissionList({ where, roles, empty }: { where: { fileId?: stri
   const role = useAction(changePermissionRole);
   const stop = useAction(unshare);
   const openInApp = useOpenInApp();
+  const term = (p: { expiresAt?: string }) =>
+    where.sharedSpaceId ? "メンバー" : !p.expiresAt ? "期限なし" : isExpired(p, nowIso()) ? "期限切れ" : `${formatDateTime(p.expiresAt)}まで`;
   if (!data) return null;
   if (data.length === 0) return <Empty>{empty}</Empty>;
   return (
@@ -22,11 +25,12 @@ export function PermissionList({ where, roles, empty }: { where: { fileId?: stri
             {person ? (
               <button type="button" className="row__main" aria-label={`${person} を連絡先で開く`} onClick={() => openInApp("renrakusaki", { objectType: "Person", primaryKey: person })}>
                 <span className="row__title">{person}</span>
-                <span className="row__meta">連絡先で開く</span>
+                <span className="row__meta">{term(p)}・連絡先で開く</span>
               </button>
             ) : (
               <span className="row__main">
                 <span className="row__title">リンクを知っている人</span>
+                <span className="row__meta">{term(p)}</span>
               </span>
             )}
             <span className="row__actions">

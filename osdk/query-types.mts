@@ -30,6 +30,7 @@ export interface QueryParameter {
 }
 
 export interface QueryContext {
+  readonly now: string;
   list(objectType: string): readonly StoredRecord[];
   get(objectType: string, primaryKey: string): StoredRecord | undefined;
 }

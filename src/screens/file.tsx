@@ -19,6 +19,7 @@ import {
 } from "@app/osdk";
 import { useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useEffect, useRef, useState } from "react";
+import { shareEnd } from "../../osdk/share-term.mts";
 import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
 import { useDriveKeep } from "../osdk/driveKeep";
@@ -170,7 +171,7 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
           what={`「${f.fileName}」`}
           roles={["reader", "commenter", "writer"]}
           onClose={() => setDialog(null)}
-          onShare={(c, receipt) => share.run({ permissionId: newId("perm"), fileId, grantedAt: nowIso(), ...c, ...receipt }, "共有しました")}
+          onShare={(c, receipt, days) => share.run({ permissionId: newId("perm"), fileId, grantedAt: nowIso(), ...c, expiresAt: shareEnd(nowIso(), days), ...receipt }, "共有しました")}
         />
       ) : null}
       {dialog === "trash" ? (
