@@ -32,6 +32,10 @@
           "run": "mkdir -p /tmp/ds && javac -d /tmp/ds tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveFiles.java tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveStore.java tauri/test/DriveStoreTest.java && java -cp /tmp/ds DriveStoreTest /tmp/ds/run"
         },
         {
+          "id": "drive-clients",
+          "run": "mkdir -p /tmp/dc && javac -d /tmp/dc tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveClients.java tauri/test/DriveClientsTest.java && java -cp /tmp/dc network.awai.hozon.DriveClientsTest tauri/src-tauri/gen/android/app/src/main"
+        },
+        {
           "id": "android-check",
           "run": "CC_x86_64_linux_android=$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang AR_x86_64_linux_android=$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar cargo check --locked --offline --manifest-path tauri/src-tauri/Cargo.toml --target x86_64-linux-android -p awai-disk-host -p awai-volume-sync",
           "timeoutSec": 600

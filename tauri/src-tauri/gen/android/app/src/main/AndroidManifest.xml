@@ -11,9 +11,9 @@
     <!-- Package handover between network.awai.drive (retired) and network.awai.hozon, same signer only. -->
     <permission android:name="network.awai.permission.PACKAGE_HANDOVER" android:protectionLevel="signature" />
     <uses-permission android:name="network.awai.permission.PACKAGE_HANDOVER" />
-    <!-- Other Awai apps keep their data in this app's storage host (DriveHostService), same signer only. -->
-    <permission android:name="network.awai.drive.permission.HOST_IPC" android:protectionLevel="signature" />
-    <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/><!-- Other Awai apps this app may hand an object to. --><intent><action android:name="network.awai.intent.action.OPEN_OBJECT" /></intent></queries>
+    <!-- Other Awai apps keep their data in this app's storage host (DriveHostService): same signer, or a pair in DriveClients. -->
+    <permission android:name="network.awai.drive.permission.HOST_IPC" android:protectionLevel="signature|knownSigner" android:knownCerts="@array/drive_client_certs" />
+    <queries><package android:name="network.awai.home"/><package android:name="network.awai.drive"/><package android:name="network.awai.hozon"/><package android:name="network.itonami.app"/><!-- Other Awai apps this app may hand an object to. --><intent><action android:name="network.awai.intent.action.OPEN_OBJECT" /></intent></queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"

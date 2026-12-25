@@ -114,7 +114,7 @@ host は次の順で判断し、**どれにも当てはまらなければ writer
 |---|---|
 | foreground service・自動起動 | なし。client が bind している間だけ動く。書き込みは応答の前に終わっているので、止まっても失うものはない |
 | client の識別 | package 名と署名証明書の digest。install ID は含めない（§6.1 との違い）。app を入れ直した後も、復旧キーがあれば自分の内容を開ける |
-| 許可する署名 | 自分と同じ署名だけ。許可集合の設定はない |
+| 許可する署名 | 自分と同じ署名、または `DriveClients.java` の表にある「アプリの名前と証明書」の組（AWAI-4121）。今の組は `network.itonami.app` の製品の証明書だけ。Memo は製品の証明書ができてから足す。設定では変えられない |
 | 容量 | 1 app 64 MiB。端末の空きが 128 MiB を切る書き込みは断る |
 | cache・退避 | なし。Android では `status`、`head`、`members`、`get`、`put`、`set-closure`、`forget`、`commit-status` だけ |
 | 同期 | host の外、Drive の本体の process で動く（[drive-sync.md](drive-sync.md)）。host には Drive だけが使える `spaces`、`get`、`adopt-block`、`adopt` がある |
@@ -180,7 +180,7 @@ host は次の順で判断し、**どれにも当てはまらなければ writer
 
 | 項目 | 内容 |
 |---|---|
-| peer の証明 | service は **`exported="true"`**、signature 権限 `network.awai.drive.permission.HOST_IPC` を要求する。呼び出しごとに `Binder.getCallingUid()` を取り、許可した signing certificate の digest の集合と `PackageManager.checkSignatures` で照合する。許可集合は host の control record に固定する |
+| peer の証明 | service は **`exported="true"`**、`signature|knownSigner` の権限 `network.awai.drive.permission.HOST_IPC`（`knownSigner` は Android 12 以降。それより前は同じ署名だけ） を要求する。呼び出しごとに `Binder.getCallingUid()` を取り、許可した signing certificate の digest の集合と `PackageManager.checkSignatures` で照合する。許可集合は host の control record に固定する |
 | 証明しないもの | 同じ署名の app 同士の区別（同一署名は互いに信頼する）、`sharedUserId` を使わない前提の外側、端末の root 化 |
 | 失敗 | `SecurityException` を投げずに **型付きの `unauthorized` を返して接続を閉じる**（呼び出し元に内部情報を返さない）。監査記録を残す |
 
