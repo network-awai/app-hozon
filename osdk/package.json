@@ -17,7 +17,7 @@
     "validate": "pnpm run build-sdk && node cli.mts validate",
     "inspect": "pnpm run build-sdk && node cli.mts inspect",
     "typecheck": "pnpm run build-sdk && tsc --noEmit -p tsconfig.json",
-    "test": "pnpm run build-sdk && node --test osdk.test.mts actions.test.mts queries.test.mts runtime-portable.test.mts",
+    "test": "pnpm run build-sdk && node --test osdk.test.mts actions.test.mts queries.test.mts hokan-rules.test.mts runtime-portable.test.mts",
     "check": "pnpm run verify-sdk && pnpm run typecheck && pnpm run test && node cli.mts validate"
   },
   "dependencies": {
