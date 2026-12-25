@@ -19,6 +19,10 @@ Uninstalling/clearing app data or losing device keys can make remote snapshots
 unreadable. Keep original data; independent owner recovery is not implemented.
 See [encryption, custody and transport boundaries](docs/encrypted-sync.md).
 
+The Drive screens keep their records and the content of new files in `DriveStore` (`files/drive-store-v1`), written to disk
+before a save is confirmed. Files that an earlier version, or another app, put in `files/drive-local-v1` stay there; the
+screens show them by reference (`src/osdk/driveKeep.ts`, AWAI-4697). Nothing deletes them.
+
 On Android, `DriveHostService` keeps the data of other Awai apps in one volume (AWAI-4119). Each app
 gets its own namespace of 64 MiB and hands over ciphertext only. The host itself is
 `vendor/awai-fs/disk-host`, a pinned copy of `rust/disk-host` in network-awai/awai-fs; change it there.
@@ -158,6 +162,8 @@ Pure Java adapter checks, from the repository root:
 ```sh
 javac -d .agent-output/drive-java src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveFiles.java test/DriveFilesTest.java
 java -cp .agent-output/drive-java DriveFilesTest .agent-output/NEW-DRIVE-TEST
+javac -d .agent-output/drive-java src-tauri/gen/android/app/src/main/java/network/awai/hozon/Drive{Files,Store}.java test/DriveStoreTest.java
+java -cp .agent-output/drive-java DriveStoreTest .agent-output/NEW-STORE-TEST
 ```
 
 Use a fresh test root. Preserve ABI-specific APKs and source/digest/signer

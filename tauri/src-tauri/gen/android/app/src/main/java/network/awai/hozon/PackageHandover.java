@@ -48,8 +48,8 @@ final class PackageHandover {
     private static final String TAG = "AwaiHandover";
     private static final long MAX_BYTES = 40L * 1024 * 1024;
     private static final int MAX_FILES = 1000;
-    /** Data-directory roots that are copied byte for byte: the local Drive tree (DriveVault cache). */
-    static final String[] FILE_ROOTS = {"files/drive-local-v1"};
+    /** Data-directory roots that are copied byte for byte: the local Drive tree (DriveVault cache) and what the Drive screens keep. */
+    static final String[] FILE_ROOTS = {"files/drive-local-v1", "files/drive-store-v1"};
 
     private PackageHandover() {}
 
