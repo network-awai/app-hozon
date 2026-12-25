@@ -40,7 +40,7 @@ public final class DriveHostService extends Service {
         @Override public Bundle call(String request, ParcelFileDescriptor bytes) {
             try (ParcelFileDescriptor in = bytes) {
                 String app = caller();
-                if (app == null) return refusal("unauthorized", "the caller is not an Awai app with this signer");
+                if (app == null) return refusal("unauthorized", "the caller is not an Awai app with a known signer");
                 if (request == null || request.length() > MAX_REQUEST) return refusal("too-large", "the request is too large");
                 byte[] block = in == null ? new byte[0] : read(in);
                 if (block == null) return refusal("too-large", "a block has at most 262144 bytes");
@@ -67,14 +67,18 @@ public final class DriveHostService extends Service {
     }
 
     /**
-     * The one package of the calling user ID, when it has the signer of this app. The manifest already
-     * asks for the signature permission; this check does not depend on who defined that permission.
+     * The one package of the calling user ID, when it has the signer of this app or is a pair of the
+     * table in {@link DriveClients}. The manifest already asks for the permission; this check does not
+     * depend on who defined that permission.
      */
-    private String caller() {
+    private String caller() throws Exception {
         int uid = Binder.getCallingUid();
         PackageManager pm = getPackageManager();
         String[] packages = pm.getPackagesForUid(uid);
-        if (packages != null && packages.length == 1 && pm.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH) return packages[0];
+        if (packages != null && packages.length == 1) {
+            if (pm.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH) return packages[0];
+            if (DriveClients.PRODUCT.allows(packages[0], signer(packages[0]))) return packages[0];
+        }
         Log.w(TAG, "refused uid " + uid);
         return null;
     }

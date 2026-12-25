@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same certificates as DriveClients.java, which also checks the package name. -->
+    <string-array name="drive_client_certs" translatable="false">
+        <item>24cb740848c3fd946decb46f3d0b6b871b7d3ce097a30eb30f5ddcd5d81c67f4</item>
+    </string-array>
+</resources>
