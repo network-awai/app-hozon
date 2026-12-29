@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "vite",
     "build:osdk": "pnpm --dir osdk install --frozen-lockfile && pnpm --dir osdk run build-sdk",
-    "build": "pnpm run build:osdk && node scripts/build.mts",
+    "build:web": "pnpm run build:osdk && node scripts/build-web.mts",
+    "build": "pnpm run build:osdk && node scripts/build.mts && node scripts/build-web.mts",
     "typecheck": "tsc --noEmit",
     "test:unit": "pnpm run build:osdk && vitest run",
     "test:osdk": "pnpm --dir osdk run check",

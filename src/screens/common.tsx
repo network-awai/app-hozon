@@ -8,6 +8,7 @@ import { ME } from "../../osdk/fixtures.mts";
 import { sha256Bytes } from "../../osdk/sha256.mts";
 import { DEFAULT_SHARE_DAYS, SHARE_DAYS, shareEnd } from "../../osdk/share-term.mts";
 import { useDriveKeep } from "../osdk/driveKeep";
+import { MIN_SHARE_PASSPHRASE_LENGTH, type ShareLinkPolicy } from "../osdk/shareLink";
 import { Button, Dialog, Empty, Field, consentShare, formatBytes, formatDateTime, newId, nowIso, useAction, useApp, type ConsentReceipt } from "../ui/kit";
 
 export type FileObj = Osdk.Instance<File>;
@@ -198,7 +199,13 @@ export function ContentDialog({ title, askName, onContent, onClose, children }: 
         <Field label="ファイル">{(id) => <input id={id} type="file" onChange={(e) => setPicked(e.target.files?.[0] ?? null)} />}</Field>
       )}
       {children}
-      <p className="awai-muted awai-caption">{keep ? "内容はこの端末に保存します。外部には送りません。" : "ここでは名前と大きさだけを記録します。内容は保存しません。"}</p>
+      <p className="awai-muted awai-caption">
+        {keep?.mode === "web-crypto-vault"
+          ? "内容はこのブラウザの暗号化保管庫（AES-256-GCM）に保存します。外部には送りません。"
+          : keep
+            ? "内容はこの端末に保存します。外部には送りません。"
+            : "ここでは名前と大きさだけを記録します。内容は保存しません。"}
+      </p>
     </Dialog>
   );
 }
@@ -208,6 +215,11 @@ export interface ShareChoice {
   readonly granteePersonId?: string;
   readonly role: string;
   readonly containsPersonalData: boolean;
+}
+
+export interface ShareLinkPolicySelection {
+  readonly mode: ShareLinkPolicy;
+  readonly passphrase?: string;
 }
 
 /** Who and which role, then the KOTOBA-164 consent step computed from the ontology rule. */
@@ -225,7 +237,7 @@ export function ShareDialog({
   what: string;
   roles: readonly string[];
   allowLink?: boolean;
-  onShare: (choice: ShareChoice, receipt: ConsentReceipt, days: number) => Promise<boolean>;
+  onShare: (choice: ShareChoice, receipt: ConsentReceipt, days: number, linkPolicy?: ShareLinkPolicySelection) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [kind, setKind] = useState<"person" | "link">("person");
@@ -233,15 +245,22 @@ export function ShareDialog({
   const [role, setRole] = useState(roles[0]);
   const [personal, setPersonal] = useState(true);
   const [days, setDays] = useState<number>(DEFAULT_SHARE_DAYS);
+  const [linkMode, setLinkMode] = useState<ShareLinkPolicy>("fragment-key");
+  const [passphrase, setPassphrase] = useState("");
   // A member of a shared drive stays until removed; a share ends by itself.
   const ends = actionApiName !== "add-shared-space-member";
-  const ready = kind === "link" || /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(personId.trim());
+  const showLinkPolicy = kind === "link" && actionApiName === "share-file";
+  const passphraseOk = !showLinkPolicy || linkMode !== "passphrase-protected" || passphrase.trim().length >= MIN_SHARE_PASSPHRASE_LENGTH;
+  const ready = (kind === "link" || /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(personId.trim())) && passphraseOk;
   const choice: ShareChoice = { granteeKind: kind, ...(kind === "person" ? { granteePersonId: personId.trim() } : {}), role, containsPersonalData: personal };
   const [busy, setBusy] = useState(false);
   const begin = async () => {
     setBusy(true);
     const receipt: ConsentReceipt = { consentReceiptId: newId("consent"), consentScope: kind === "link" || personal ? "owner" : "confirm", actor: "user" };
-    const ok = await consentShare({ actionApiName, choice }, () => onShare(choice, receipt, days));
+    const policy: ShareLinkPolicySelection | undefined = showLinkPolicy
+      ? { mode: linkMode, ...(linkMode === "passphrase-protected" ? { passphrase } : {}) }
+      : undefined;
+    const ok = await consentShare({ actionApiName, choice }, () => onShare(choice, receipt, days, policy));
     setBusy(false);
     if (ok) onClose();
   };
@@ -283,6 +302,26 @@ export function ShareDialog({
           </select>
         )}
       </Field>
+      {showLinkPolicy ? (
+        <>
+          <fieldset className="choice">
+            <legend>リンクの保護方法</legend>
+            <label>
+              <input type="radio" name="link-policy" checked={linkMode === "fragment-key"} onChange={() => setLinkMode("fragment-key")} />
+              <span>URL フラグメント鍵（推奨・サーバ非送信）</span>
+            </label>
+            <label>
+              <input type="radio" name="link-policy" checked={linkMode === "passphrase-protected"} onChange={() => setLinkMode("passphrase-protected")} />
+              <span>パスフレーズ保護</span>
+            </label>
+          </fieldset>
+          {linkMode === "passphrase-protected" ? (
+            <Field label="共有パスフレーズ" hint={`${MIN_SHARE_PASSPHRASE_LENGTH} 文字以上。記録や URL には保存しません。`}>
+              {(id) => <input id={id} type="password" value={passphrase} autoComplete="new-password" onChange={(e) => setPassphrase(e.target.value)} />}
+            </Field>
+          ) : null}
+        </>
+      ) : null}
       {ends ? (
         <Field label="期限" hint={`${formatDateTime(shareEnd(nowIso(), days))}に共有が終わります。`}>
           {(id) => (

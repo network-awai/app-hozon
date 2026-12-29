@@ -23,6 +23,7 @@ import { shareEnd } from "../../osdk/share-term.mts";
 import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
 import { useDriveKeep } from "../osdk/driveKeep";
+import { createEncryptedShareLink, inspectShareLink, useShareLinkStore, type ShareLinkCreateResult } from "../osdk/shareLink";
 import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction, useApp, useOpenInApp } from "../ui/kit";
 import { ContentDialog, FolderPicker, OWNER, ShareDialog, fileIcon, useSealContent, type FileObj } from "./common";
 import { PermissionList } from "./permissions";
@@ -39,8 +40,13 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
   const share = useAction(shareFile);
   const trash = useAction(trashFile);
   const [dialog, setDialog] = useState<Dialogs>(null);
+  const [latestShareLink, setLatestShareLink] = useState<ShareLinkCreateResult | null>(null);
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
   const viewed = useRef(false);
   const openInApp = useOpenInApp();
+  const keep = useDriveKeep();
+  const shareStore = useShareLinkStore();
+  const { notify } = useApp();
 
   // Opening a file is a view: it moves the file up in ホーム's recent list.
   useEffect(() => {
@@ -134,6 +140,14 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
             </dd>
             <dt>状態</dt>
             <dd>{active ? "この端末に保存" : "ゴミ箱"}</dd>
+            <dt>暗号化</dt>
+            <dd>{keep?.mode === "web-crypto-vault" ? "AES-256-GCM（ブラウザ暗号化保管庫）" : keep?.mode === "android-drive-store" ? "Android DriveStore" : "レコードのみ（ローカル）"}</dd>
+            {f.contentSha256 ? (
+              <>
+                <dt>SHA-256</dt>
+                <dd className="mono-break">{String(f.contentSha256).slice(0, 16)}…</dd>
+              </>
+            ) : null}
           </dl>
         </section>
         {active ? (
@@ -152,7 +166,51 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
         {mine ? (
           <section aria-labelledby="h-access">
             <h2 id="h-access" className="section-title">アクセスできる人</h2>
-            <PermissionList where={{ fileId }} roles={["reader", "commenter", "writer"]} empty="まだ誰とも共有していません。" />
+            <PermissionList
+              where={{ fileId }}
+              roles={["reader", "commenter", "writer"]}
+              empty="まだ誰とも共有していません。"
+              onRevoked={(pid) => {
+                shareStore.revoke(pid, nowIso());
+                if (latestShareLink?.envelope.permissionId === pid) {
+                  setLatestShareLink(null);
+                  setVerifyMessage(null);
+                }
+              }}
+            />
+            {latestShareLink ? (
+              <div className="banner share-link-card" role="status" data-share-policy={latestShareLink.envelope.policy}>
+                <p><strong>暗号化共有リンクを作成しました</strong></p>
+                <p className="awai-caption">
+                  保護方式: {latestShareLink.envelope.policy === "fragment-key" ? "URL フラグメント鍵（サーバ非送信）" : "パスフレーズ保護"}
+                  {" · "}期限: {formatDateTime(latestShareLink.envelope.expiresAt)}
+                  {latestShareLink.envelope.metadataOnly ? " · メタデータのみ" : ""}
+                </p>
+                <Field label="共有 URL">{(id) => <input id={id} readOnly value={latestShareLink.shareUrl} />}</Field>
+                <p className="awai-caption mono-break">暗号文 SHA-256: {latestShareLink.envelope.ciphertextSha256.slice(0, 16)}…</p>
+                <div className="row__actions">
+                  <Button
+                    kind="text"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(latestShareLink.shareUrl).then(() => notify("共有 URL をコピーしました"), () => notify("コピーできませんでした", "error"));
+                    }}
+                  >
+                    リンクをコピー
+                  </Button>
+                  <Button
+                    kind="text"
+                    onClick={() => {
+                      const stored = shareStore.get(latestShareLink.envelope.permissionId);
+                      const checked = inspectShareLink(stored, { now: nowIso() });
+                      setVerifyMessage(checked.ok ? "有効（期限内・改ざんなし）" : `無効（${checked.code}）`);
+                    }}
+                  >
+                    リンクを検証
+                  </Button>
+                </div>
+                {verifyMessage ? <p className="awai-caption">{verifyMessage}</p> : null}
+              </div>
+            ) : null}
           </section>
         ) : null}
         <Versions file={f} onNew={() => setDialog("version")} />
@@ -171,7 +229,52 @@ export function FileScreen({ fileId, onBack }: { fileId: string; onBack: () => v
           what={`「${f.fileName}」`}
           roles={["reader", "commenter", "writer"]}
           onClose={() => setDialog(null)}
-          onShare={(c, receipt, days) => share.run({ permissionId: newId("perm"), fileId, grantedAt: nowIso(), ...c, expiresAt: shareEnd(nowIso(), days), ...receipt }, "共有しました")}
+          onShare={async (c, receipt, days, linkPolicy) => {
+            const permissionId = newId("perm");
+            const grantedAt = nowIso();
+            const expiresAt = shareEnd(grantedAt, days);
+            const ok = await share.run({ permissionId, fileId, grantedAt, ...c, expiresAt, ...receipt }, "共有しました");
+            if (ok && c.granteeKind === "link") {
+              try {
+                const sha = String(f.contentSha256 ?? "");
+                let bytes: Uint8Array | undefined;
+                let metadataOnly = false;
+                if (keep?.readBytes && sha) {
+                  try {
+                    bytes = await keep.readBytes(sha);
+                  } catch {
+                    metadataOnly = true;
+                  }
+                } else {
+                  metadataOnly = true;
+                }
+                if (!bytes) {
+                  bytes = new TextEncoder().encode(JSON.stringify({ fileId, fileName: f.fileName, mimeType: f.mimeType, sizeBytes: f.sizeBytes, contentSha256: sha }));
+                }
+                const created = await createEncryptedShareLink({
+                  permissionId,
+                  fileId,
+                  fileName: String(f.fileName ?? "file"),
+                  mimeType: String(f.mimeType ?? "application/octet-stream"),
+                  bytes,
+                  contentSha256: sha,
+                  role: c.role,
+                  policy: linkPolicy?.mode ?? "fragment-key",
+                  ...(linkPolicy?.passphrase ? { passphrase: linkPolicy.passphrase } : {}),
+                  expiresAt,
+                  now: grantedAt,
+                  baseUrl: typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "",
+                  metadataOnly,
+                });
+                shareStore.save(created.envelope);
+                setLatestShareLink(created);
+                setVerifyMessage(null);
+              } catch {
+                notify("共有リンクの暗号化封筒を作成できませんでした", "error");
+              }
+            }
+            return ok;
+          }}
         />
       ) : null}
       {dialog === "trash" ? (
@@ -210,12 +313,18 @@ function Content({ file }: { file: FileObj }) {
   }, [keep, short, sha256]);
   if (!keep) return null;
   const open = () =>
-    keep.open(sha256, String(file.fileName)).catch((error: unknown) => notify(/content-missing/.test(String(error)) ? "このファイルの内容は、この端末にありません。" : "このファイルを開けませんでした。開けるアプリがあるか確かめてください。", "error"));
+    keep.open(sha256, String(file.fileName)).catch((error: unknown) => notify(/content-missing/.test(String(error)) ? "このファイルの内容は、この端末にありません。" : /integrity-mismatch/.test(String(error)) ? "暗号化データの整合性を確認できませんでした。" : "このファイルを開けませんでした。開けるアプリがあるか確かめてください。", "error"));
+  const download = () =>
+    keep.download?.(sha256, String(file.fileName), String(file.mimeType ?? "")).catch((error: unknown) => notify(/content-missing/.test(String(error)) ? "このファイルの内容は、このブラウザにありません。" : /integrity-mismatch/.test(String(error)) ? "暗号化データの整合性を確認できませんでした。" : "ダウンロードできませんでした。", "error"));
   return (
     <section aria-labelledby="h-content">
       <div className="section-head">
         <h2 id="h-content" className="section-title">内容</h2>
-        <Button kind="text" onClick={() => void open()}>ほかのアプリで開く</Button>
+        {keep.download ? (
+          <Button kind="text" onClick={() => void download()}>復号してダウンロード</Button>
+        ) : (
+          <Button kind="text" onClick={() => void open()}>ほかのアプリで開く</Button>
+        )}
       </div>
       {text !== null ? <pre className="file-text">{text}</pre> : null}
     </section>

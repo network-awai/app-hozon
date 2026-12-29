@@ -5,13 +5,15 @@ import { useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
 import { sha256Hex } from "../../osdk/sha256.mts";
 import { useDriveKeep } from "../osdk/driveKeep";
+import type { LocalOntologyEngine } from "../osdk/localOntologyEngine";
 import { AppBar, Button, Confirm, Empty, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
 import { AccountSync } from "./accountSync";
 import { StorageState } from "./storageState";
+import { RestoreVerificationSection, WebVaultStatus } from "./webVaultStatus";
 
 const PLATFORM_LABEL: Readonly<Record<string, string>> = { android: "Android", macos: "Mac", ios: "iPhone", web: "ブラウザ" };
 
-export function DevicesScreen({ onLoadSample, empty }: { onLoadSample: () => Promise<void>; empty: boolean }) {
+export function DevicesScreen({ onLoadSample, empty, engine }: { onLoadSample: () => Promise<void>; empty: boolean; engine?: LocalOntologyEngine }) {
   const { data: devices, isLoading } = useOsdkObjects(DeviceHost, { orderBy: { registeredAt: "asc" } });
   const { data: snaps } = useOsdkObjects(SyncSnapshot, { orderBy: { capturedAt: "desc" } });
   const { data: files } = useOsdkObjects(File, { where: { lifecycleState: "active" } });
@@ -20,6 +22,9 @@ export function DevicesScreen({ onLoadSample, empty }: { onLoadSample: () => Pro
   const capture = useAction(captureSyncSnapshot);
   const [adding, setAdding] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const activeFiles = files ?? [];
+  const activeBytes = activeFiles.reduce((n, f) => n + Number(f.sizeBytes ?? 0), 0);
 
   const snapshot = (deviceHostId: string) => {
     const list = files ?? [];
@@ -34,8 +39,10 @@ export function DevicesScreen({ onLoadSample, empty }: { onLoadSample: () => Pro
     <>
       <AppBar title="端末と同期" />
       <main className="app-main section-stack">
+        <WebVaultStatus activeFileCount={activeFiles.length} activeFileBytes={activeBytes} />
         <StorageState />
         <AccountSync />
+        {engine ? <RestoreVerificationSection engine={engine} /> : null}
         <section aria-labelledby="h-sync" className="banner">
           <h2 id="h-sync" className="section-title">同期と保管庫</h2>
           <p className="awai-caption">端末どうしの同期、クラウドへの暗号化バックアップ、復旧はこちらで行います。</p>

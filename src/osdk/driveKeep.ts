@@ -17,7 +17,29 @@ export interface EarlierEntry {
   readonly mime: string;
 }
 
+export interface WebVaultStats {
+  readonly blockCount: number;
+  readonly plaintextBytes: number;
+  readonly ciphertextBytes: number;
+  readonly persistence: "indexeddb" | "memory-session";
+  readonly quotaBytes: number | null;
+  readonly usageBytes: number | null;
+}
+
+export interface VaultConnectionState {
+  readonly mode: "local-webcrypto" | "remote-synced";
+  readonly encryptionLabel: string;
+  readonly remoteSyncConnected: boolean;
+  readonly remoteOrigin: string | null;
+  readonly receiptVerified: boolean;
+  readonly receiptCid: string | null;
+  readonly verifiedAt: string | null;
+  readonly cannotNoticeRollback: true;
+  readonly rollbackNotice: string;
+}
+
 export interface DriveKeep {
+  readonly mode?: "android-drive-store" | "web-crypto-vault";
   readonly store: RecordStore;
   put(sha256: string, bytes: Uint8Array): Promise<void>;
   text(sha256: string): Promise<string>;
@@ -26,6 +48,10 @@ export interface DriveKeep {
   earlier(): Promise<EarlierEntry[]>;
   /** Makes the content of an earlier file readable by its SHA-256. */
   refer(path: string): Promise<{ sha256: string; bytes: number }>;
+  readBytes?(sha256: string): Promise<Uint8Array>;
+  download?(sha256: string, name: string, mimeType?: string): Promise<void>;
+  vaultStats?(): Promise<WebVaultStats>;
+  connectionState?(): VaultConnectionState;
 }
 
 /** `before` holds what a build without this store saved in the WebView. It is taken over once and left there. */
