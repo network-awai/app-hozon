@@ -15,3 +15,6 @@
 .banner .awai-button { align-self: flex-start; text-decoration: none; }
 .open-object-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 20px 0; }
 .file-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; }
+.vault-facts { margin-block: 8px; }
+.share-link-card { display: flex; flex-direction: column; gap: 8px; margin-block-start: 8px; }
+.mono-break { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8125rem; overflow-wrap: anywhere; }

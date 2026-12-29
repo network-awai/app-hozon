@@ -4,14 +4,16 @@
 import { useObservableClient, useOsdkClient } from "@osdk/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { resolveOpenObject, type OpenObjectError } from "./osdk/openObject";
+import { importOtegamiAttachment, isAllowedOtegamiOrigin, OTEGAMI_ATTACHMENT_HANDOFF_SCHEMA } from "./osdk/otegamiHandoff";
 import { loadSample } from "./osdk/sample";
+import { ShareLinkStoreProvider } from "./osdk/shareLink";
 import { carryOver, useDriveKeep } from "./osdk/driveKeep";
 import type { RootProps } from "./osdk/startApp";
 import { DevicesScreen } from "./screens/devices";
 import { FolderScreen, HomeScreen, MyDriveScreen, SharedScreen, SpaceScreen, StarredScreen, TrashScreen, type Nav } from "./screens/drive";
 import { FileScreen } from "./screens/file";
 import { OWNER } from "./screens/common";
-import { BottomNav, useApp, type Tab } from "./ui/kit";
+import { BottomNav, Confirm, useApp, type Tab } from "./ui/kit";
 import { useStack } from "./ui/useStack";
 
 type TabKey = "home" | "drive" | "shared" | "starred" | "trash" | "devices";
@@ -50,12 +52,26 @@ export function App({ engine, initialOpen, initialOpenError }: RootProps) {
     [stack.push],
   );
   const [empty, setEmpty] = useState(engine.isEmpty());
+  const [pendingHandoff, setPendingHandoff] = useState<unknown | null>(null);
   const client = useOsdkClient();
   const observable = useObservableClient();
   const { notify } = useApp();
   useEffect(() => {
     if (engine.status.loadError) notify("保存データを読み込めませんでした。データは消さずに残しています。", "error");
   }, [engine, notify]);
+  // Accept inbound Otegami -> Hozon attachment handoff only from allowlisted awai.network origins, with user confirmation.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onMessage = (event: MessageEvent) => {
+      if (!isAllowedOtegamiOrigin(event.origin, window.location.origin)) return;
+      const payload = event.data as { schema?: unknown } | null;
+      if (payload?.schema === OTEGAMI_ATTACHMENT_HANDOFF_SCHEMA) {
+        setPendingHandoff(event.data);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
   // Files that an earlier version saved, or that another app shared, appear here (AWAI-4697).
   const keep = useDriveKeep();
   const carrying = useRef(false);
@@ -81,32 +97,53 @@ export function App({ engine, initialOpen, initialOpenError }: RootProps) {
   if (top?.kind === "file") screen = <FileScreen key={top.fileId} fileId={top.fileId} onBack={stack.pop} />;
   else if (top?.kind === "folder") screen = <FolderScreen key={top.folderId} folderId={top.folderId} go={go} onBack={stack.pop} />;
   else if (top?.kind === "space") screen = <SpaceScreen key={top.sharedSpaceId} sharedSpaceId={top.sharedSpaceId} go={go} onBack={stack.pop} />;
-  else if (tab === "drive") screen = <MyDriveScreen go={go} />;
+  else if (tab === "drive") screen = <MyDriveScreen go={go} engine={engine} />;
   else if (tab === "shared") screen = <SharedScreen go={go} />;
   else if (tab === "starred") screen = <StarredScreen go={go} />;
   else if (tab === "trash") screen = <TrashScreen />;
-  else if (tab === "devices") screen = <DevicesScreen onLoadSample={sample} empty={empty} />;
+  else if (tab === "devices") screen = <DevicesScreen onLoadSample={sample} empty={empty} engine={engine} />;
   else screen = <HomeScreen go={go} />;
 
   return (
-    <div className="app">
-      {openError ? (
-        <div role="alert" className="banner banner--error open-object-error" data-open-object-error={openError.code}>
-          <span>{openError.message}</span>
-          <button type="button" className="small-button" onClick={() => setOpenError(null)}>閉じる</button>
-        </div>
-      ) : null}
-      {screen}
-      <BottomNav
-        label="Awai Drive"
-        tabs={TABS}
-        current={tab}
-        onSelect={(k) => {
-          setOpenError(null);
-          stack.reset();
-          setTab(k);
-        }}
-      />
-    </div>
+    <ShareLinkStoreProvider>
+      <div className="app">
+        {openError ? (
+          <div role="alert" className="banner banner--error open-object-error" data-open-object-error={openError.code}>
+            <span>{openError.message}</span>
+            <button type="button" className="small-button" onClick={() => setOpenError(null)}>閉じる</button>
+          </div>
+        ) : null}
+        {screen}
+        {pendingHandoff ? (
+          <Confirm
+            title="おてがみ添付を取り込みますか？"
+            confirmLabel="取り込む"
+            body="Otegami から届いた添付ファイルを検証して、暗号化ドライブへ保存します。"
+            onClose={() => setPendingHandoff(null)}
+            onConfirm={async () => {
+              const out = await importOtegamiAttachment({ handoff: pendingHandoff, engine, keep, ownerPersonId: OWNER });
+              if (out.ok) {
+                await observable.invalidateAll?.();
+                setEmpty(engine.isEmpty());
+                notify("おてがみ添付ファイルを取り込みました");
+                return true;
+              }
+              notify(`取り込みを拒否しました（${out.code}）`, "error");
+              return true;
+            }}
+          />
+        ) : null}
+        <BottomNav
+          label="Awai Drive"
+          tabs={TABS}
+          current={tab}
+          onSelect={(k) => {
+            setOpenError(null);
+            stack.reset();
+            setTab(k);
+          }}
+        />
+      </div>
+    </ShareLinkStoreProvider>
   );
 }

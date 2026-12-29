@@ -6,6 +6,7 @@ import {
   createSharedSpace,
   File,
   Folder,
+  Permission,
   filesInFolder,
   recentFiles,
   renameFolder,
@@ -22,12 +23,16 @@ import {
   deleteFile,
   uploadFile,
 } from "@app/osdk";
-import { useOsdkObject, useOsdkObjects } from "@osdk/react";
+import { useObservableClient, useOsdkObject, useOsdkObjects } from "@osdk/react";
 import { useState } from "react";
 import { shareEnd } from "../../osdk/share-term.mts";
+import { useDriveKeep } from "../osdk/driveKeep";
+import type { LocalOntologyEngine } from "../osdk/localOntologyEngine";
 import { isValidPrimaryKey, openObjectMessage } from "../osdk/openObject";
+import { importOtegamiAttachment, type ImportHandoffResult } from "../osdk/otegamiHandoff";
+import { openEncryptedShareLink, parseShareFragment, useShareLinkStore, type ShareLinkOpenResult } from "../osdk/shareLink";
 import { useFunctionObjects } from "../osdk/useFunctionObjects";
-import { AppBar, Button, Chip, Confirm, Empty, Field, Loading, TextPrompt, formatDateTime, newId, nowIso, useAction } from "../ui/kit";
+import { AppBar, Button, Chip, Confirm, Dialog, Empty, Field, Loading, TextPrompt, formatBytes, formatDateTime, newId, nowIso, useAction, useApp } from "../ui/kit";
 import { PermissionList } from "./permissions";
 import { ContentDialog, FileList, FolderList, OWNER, ShareDialog, useSealContent, type FileObj, type FolderObj } from "./common";
 
@@ -83,11 +88,11 @@ export function HomeScreen({ go }: { go: (n: Nav) => void }) {
   );
 }
 
-export function MyDriveScreen({ go }: { go: (n: Nav) => void }) {
+export function MyDriveScreen({ go, engine }: { go: (n: Nav) => void; engine?: LocalOntologyEngine }) {
   const { data: folders, isLoading } = useOsdkObjects(Folder, { where: { lifecycleState: "active", ownerPersonId: OWNER }, orderBy: { folderName: "asc" } });
   const { data: spaces } = useOsdkObjects(SharedSpace, { where: { lifecycleState: "active" }, orderBy: { spaceName: "asc" } });
   const top = (folders ?? []).filter((f) => !f.parentFolderId && !f.sharedSpaceId) as FolderObj[];
-  const [adding, setAdding] = useState<"folder" | "space" | null>(null);
+  const [adding, setAdding] = useState<"folder" | "space" | "otegami" | null>(null);
   const addFolder = useAction(createFolder);
   const addSpace = useAction(createSharedSpace);
   return (
@@ -101,6 +106,11 @@ export function MyDriveScreen({ go }: { go: (n: Nav) => void }) {
         }
       />
       <main className="app-main">
+        {engine ? (
+          <div className="toolbar">
+            <Button kind="text" onClick={() => setAdding("otegami")}>おてがみ添付を取り込む</Button>
+          </div>
+        ) : null}
         {isLoading && !folders ? <Loading what="フォルダ" /> : null}
         {folders && top.length === 0 ? <Empty>フォルダはまだありません。右上の＋で作れます。</Empty> : null}
         <FolderList folders={top} onOpen={(f) => go({ kind: "folder", folderId: f.folderId })} />
@@ -127,7 +137,77 @@ export function MyDriveScreen({ go }: { go: (n: Nav) => void }) {
       {adding === "space" ? (
         <TextPrompt title="新しい共有ドライブ" label="共有ドライブ名" submitLabel="作成" onClose={() => setAdding(null)} onSubmit={(name) => addSpace.run({ sharedSpaceId: newId("space"), spaceName: name }, "共有ドライブを作成しました")} />
       ) : null}
+      {adding === "otegami" && engine ? <OtegamiImportDialog engine={engine} onClose={() => setAdding(null)} /> : null}
     </>
+  );
+}
+
+function OtegamiImportDialog({ engine, onClose }: { engine: LocalOntologyEngine; onClose: () => void }) {
+  const keep = useDriveKeep();
+  const observable = useObservableClient();
+  const { notify } = useApp();
+  const [raw, setRaw] = useState("");
+  const [result, setResult] = useState<ImportHandoffResult | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const runImport = async () => {
+    setBusy(true);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      setResult({
+        ok: false,
+        code: "invalid-schema",
+        audit: {
+          schema: "awai.handoff.otegami-to-hozon.attachment.v1",
+          status: "rejected",
+          code: "invalid-schema",
+          mimeType: "unknown",
+          byteSize: -1,
+          sha256Prefix: "invalid",
+          sourceMessageIdDigest: "invalid",
+          contentKind: "metadata-only",
+        },
+      });
+      setBusy(false);
+      return;
+    }
+    const outcome = await importOtegamiAttachment({ handoff: parsed, engine, keep, ownerPersonId: OWNER });
+    setResult(outcome);
+    if (outcome.ok) {
+      await observable.invalidateAll?.();
+      notify("おてがみ添付ファイルを取り込みました");
+    }
+    setBusy(false);
+  };
+
+  return (
+    <Dialog
+      title="おてがみ添付を取り込む"
+      onClose={onClose}
+      footer={
+        <>
+          <Button kind="text" onClick={onClose}>閉じる</Button>
+          <Button kind="primary" disabled={!raw.trim() || busy} aria-busy={busy} onClick={() => void runImport()}>取り込む</Button>
+        </>
+      }
+    >
+      <p className="awai-caption">Otegami からの添付連携 JSON（awai.handoff.otegami-to-hozon.attachment.v1）を検証して保存します。本文や件名などの平文メール情報は拒否されます。</p>
+      <Field label="添付連携 JSON">{(id) => <textarea id={id} rows={7} value={raw} onChange={(e) => { setRaw(e.target.value); setResult(null); }} />}</Field>
+      {result ? (
+        result.ok ? (
+          <div role="status" className="banner" data-otegami-import="ok">
+            <p><strong>取り込みました</strong></p>
+            <p className="awai-caption">保存先: {result.folderId} · {result.audit.mimeType} · {formatBytes(result.audit.byteSize)} · SHA-256 {result.audit.sha256Prefix}…</p>
+          </div>
+        ) : (
+          <div role="alert" className="banner banner--error" data-otegami-import={result.code}>
+            <p><strong>取り込みを拒否しました（{result.code}）</strong></p>
+          </div>
+        )
+      ) : null}
+    </Dialog>
   );
 }
 
@@ -281,14 +361,72 @@ export function FolderScreen({ folderId, go, onBack }: { folderId: string; go: (
 
 export function SharedScreen({ go }: { go: (n: Nav) => void }) {
   const shared = useFunctionObjects(sharedWithMe, File, { params: { personId: OWNER }, dependsOn: [File] });
+  const [verifyOpen, setVerifyOpen] = useState(false);
   return (
     <>
       <AppBar title="共有アイテム" />
       <main className="app-main">
+        <div className="toolbar">
+          <Button kind="text" onClick={() => setVerifyOpen(true)}>共有リンクを検証・開く</Button>
+        </div>
         {shared.isLoading && !shared.data ? <Loading what="ファイル" /> : null}
         <FileList files={shared.data as FileObj[] | undefined} onOpen={(f) => go({ kind: "file", fileId: f.fileId })} empty="共有されたファイルはありません。" />
       </main>
+      {verifyOpen ? <VerifyShareLinkDialog onClose={() => setVerifyOpen(false)} /> : null}
     </>
+  );
+}
+
+function VerifyShareLinkDialog({ onClose }: { onClose: () => void }) {
+  const store = useShareLinkStore();
+  const { data: permissions } = useOsdkObjects(Permission, {});
+  const [urlInput, setUrlInput] = useState("");
+  const [passphrase, setPassphrase] = useState("");
+  const [result, setResult] = useState<ShareLinkOpenResult | null>(null);
+
+  const runCheck = async () => {
+    const parsed = parseShareFragment(urlInput);
+    if (!parsed) {
+      setResult({ ok: false, code: "malformed-envelope" });
+      return;
+    }
+    const envelope = store.get(parsed.permissionId);
+    const livePermission = permissions?.find((p) => p.permissionId === parsed.permissionId);
+    const outcome = await openEncryptedShareLink(envelope, {
+      now: nowIso(),
+      permissionState: livePermission ? String(livePermission.permissionState) : undefined,
+      fragmentKey: parsed.fragmentKey,
+      passphrase,
+    });
+    setResult(outcome);
+  };
+
+  return (
+    <Dialog
+      title="共有リンクを検証・開く"
+      onClose={onClose}
+      footer={
+        <>
+          <Button kind="text" onClick={onClose}>閉じる</Button>
+          <Button kind="primary" disabled={!urlInput.trim()} onClick={() => void runCheck()}>検証して開く</Button>
+        </>
+      }
+    >
+      <Field label="共有 URL またはフラグメント">{(id) => <input id={id} value={urlInput} onChange={(e) => { setUrlInput(e.target.value); setResult(null); }} />}</Field>
+      <Field label="パスフレーズ（必要な場合）">{(id) => <input id={id} type="password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />}</Field>
+      {result ? (
+        result.ok ? (
+          <div role="status" className="banner" data-share-verify="ok">
+            <p><strong>{result.fileName}</strong></p>
+            <p className="awai-caption">{result.mimeType} · {formatBytes(result.sizeBytes)} · SHA-256 {result.contentSha256.slice(0, 16)}…</p>
+          </div>
+        ) : (
+          <div role="alert" className="banner banner--error" data-share-verify={result.code}>
+            <p><strong>共有リンクを開けませんでした（{result.code}）</strong></p>
+          </div>
+        )
+      ) : null}
+    </Dialog>
   );
 }
 
