@@ -34,6 +34,10 @@
           "run": "node --test tauri/test/vendored-crates.test.mts tauri/test/form-service-off.test.mts"
         },
         {
+          "id": "private-host",
+          "run": "node --test test/private-host.test.mts"
+        },
+        {
           "id": "drive-store",
           "run": "mkdir -p /tmp/ds && javac -d /tmp/ds tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveFiles.java tauri/src-tauri/gen/android/app/src/main/java/network/awai/hozon/DriveStore.java tauri/test/DriveStoreTest.java && java -cp /tmp/ds DriveStoreTest /tmp/ds/run"
         },
